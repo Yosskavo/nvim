@@ -4,11 +4,24 @@
 -- 1. CORE HELPER FUNCTIONS (Pure Logic)
 -- ============================================================================
 local function write_file(filepath, content)
-    local f = io.open(filepath, "w")
-    if f then
-        f:write(content)
-        f:close()
+    if (vim.uv or vim.loop).fs_stat(filepath) then
+        vim.notify("Keeping existing file: " .. filepath, vim.log.levels.WARN)
+        return false
     end
+    local f, err = io.open(filepath, "w")
+    if not f then vim.notify(tostring(err), vim.log.levels.ERROR); return false end
+    local ok, reason = f:write(content)
+    f:close()
+    if not ok then vim.notify(tostring(reason), vim.log.levels.ERROR); return false end
+    return true
+end
+
+local function is_cpp(lang)
+    return lang == "c++" or lang == "c++98 (42)"
+end
+
+local function cpp_standard(lang)
+    return lang == "c++98 (42)" and "98" or "20"
 end
 
 local function get_makefile_content(name, lang)
@@ -44,9 +57,9 @@ re: fclean all
 .PHONY: all run clean fclean re
 ]], name)
     else
-        local cc = (lang == "c++") and "c++" or "cc"
-        local ext = (lang == "c++") and "cpp" or "c"
-        local flags = (lang == "c++") and "-Wall -Wextra -Werror -std=c++98" or "-Wall -Wextra -Werror"
+        local cc = is_cpp(lang) and "c++" or "cc"
+        local ext = is_cpp(lang) and "cpp" or "c"
+        local flags = is_cpp(lang) and ("-Wall -Wextra " .. (lang == "c++98 (42)" and "-Werror " or "") .. "-std=c++" .. cpp_standard(lang)) or "-Wall -Wextra -std=c17"
         
         return string.format([[
 # --- MAKEFILE COLORS ---
@@ -112,9 +125,13 @@ vim.api.nvim_create_user_command("GenMake", function()
         local default_name = vim.fn.fnamemodify(target_path, ":t")
         vim.ui.input({ prompt = "󱧊 Project Name: ", default = default_name }, function(name)
             if not name or name == "" then return end
+        if not name:match("^[%a_][%w_%-]*$") then
+            vim.notify("Use a simple project name (letters, numbers, underscore or hyphen)", vim.log.levels.WARN)
+            return
+        end
 
             -- 3. Select Language
-            vim.ui.select({ "c++", "c", "python" }, { prompt = "  Select Language:" }, function(lang)
+            vim.ui.select({ "c++", "c++98 (42)", "c", "python" }, { prompt = "  Select Language:" }, function(lang)
                 if not lang then return end
 
                 -- Ensure directory exists
@@ -123,7 +140,7 @@ vim.api.nvim_create_user_command("GenMake", function()
                 end
 
                 local full_file_path = target_path .. "/Makefile"
-                write_file(full_file_path, get_makefile_content(name, lang))
+                if not write_file(full_file_path, get_makefile_content(name, lang)) then return end
                 
                 vim.notify(" Makefile generated at " .. target_path, vim.log.levels.INFO, { title = "GenMake" })
             end)
@@ -146,12 +163,12 @@ vim.api.nvim_create_user_command("NewProject", function()
             write_file(path .. "/main.py", "def main():\n    print(\"Hello from " .. name .. "!\")\n\nif __name__ == \"__main__\":\n    main()\n")
         else
             write_file(path .. "/.gitignore", "*.o\n*.out\n*.a\n*.so\n*.exe\n.cache/\ncompile_commands.json\n" .. name .. "\n")
-            local ext = (lang == "c++") and "cpp" or "c"
-            local std_flag = (lang == "c++") and ", -std=c++98" or ""
+            local ext = is_cpp(lang) and "cpp" or "c"
+            local std_flag = is_cpp(lang) and (", -std=c++" .. cpp_standard(lang)) or ", -std=c17"
             local clangd = string.format("CompileFlags:\n  Add: [-Wall, -Wextra, -Werror%s]\n", std_flag)
             
             write_file(path .. "/.clangd", clangd)
-            local main_content = (lang == "c++") 
+            local main_content = is_cpp(lang) 
                 and "#include <iostream>\n\nint main(void) {\n    std::cout << \"Hello " .. name .. "\" << std::endl;\n    return 0;\n}\n"
                 or "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello " .. name .. "\\n\");\n    return 0;\n}\n"
             write_file(path .. "/main." .. ext, main_content)
@@ -160,13 +177,13 @@ vim.api.nvim_create_user_command("NewProject", function()
         if build_sys == "make" then
             write_file(path .. "/Makefile", get_makefile_content(name, lang))
         elseif build_sys == "cmake" then
-            local cmake_lang = (lang == "c++") and "CXX" or "C"
-            local ext = (lang == "c++") and "cpp" or "c"
-            local cmake_content = string.format("cmake_minimum_required(VERSION 3.10)\nproject(%s LANGUAGES %s)\n\n", name, cmake_lang)
-            if lang == "c++" then
-                cmake_content = cmake_content .. "set(CMAKE_CXX_STANDARD 98)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Werror)\n\n"
+            local cmake_lang = is_cpp(lang) and "CXX" or "C"
+            local ext = is_cpp(lang) and "cpp" or "c"
+            local cmake_content = string.format("cmake_minimum_required(VERSION 3.20)\nproject(%s LANGUAGES %s)\nset(CMAKE_EXPORT_COMPILE_COMMANDS ON)\n\n", name, cmake_lang)
+            if is_cpp(lang) then
+                cmake_content = cmake_content .. "set(CMAKE_CXX_STANDARD " .. cpp_standard(lang) .. ")\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Werror)\n\n"
             else
-                cmake_content = cmake_content .. "set(CMAKE_C_STANDARD 99)\nset(CMAKE_C_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Werror)\n\n"
+                cmake_content = cmake_content .. "set(CMAKE_C_STANDARD 17)\nset(CMAKE_C_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Werror)\n\n"
             end
             cmake_content = cmake_content .. string.format("file(GLOB SOURCES \"*.%s\")\nadd_executable(${PROJECT_NAME} ${SOURCES})\n", ext)
             write_file(path .. "/CMakeLists.txt", cmake_content)
@@ -177,7 +194,7 @@ vim.api.nvim_create_user_command("NewProject", function()
     local function ask_to_open(path)
         vim.ui.select({ "Yes", "No" }, { prompt = " Open project directory now?" }, function(choice)
             if choice == "Yes" then
-                vim.cmd("cd " .. path)
+                vim.cmd.cd(vim.fn.fnameescape(path))
                 vim.cmd("edit .")
             end
         end)
@@ -186,8 +203,12 @@ vim.api.nvim_create_user_command("NewProject", function()
     -- CORE LOGIC
     vim.ui.input({ prompt = " Project Name: " }, function(name)
         if not name or name == "" then return end
+        if not name:match("^[%a_][%w_%-]*$") then
+            vim.notify("Use a simple project name (letters, numbers, underscore or hyphen)", vim.log.levels.WARN)
+            return
+        end
 
-        vim.ui.select({ "c++", "c", "python" }, { prompt = "  Select Language:" }, function(lang)
+        vim.ui.select({ "c++", "c++98 (42)", "c", "python" }, { prompt = "  Select Language:" }, function(lang)
             if not lang then return end
 
             local function proceed_with_git(build_sys)

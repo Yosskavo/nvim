@@ -16,33 +16,8 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 
-local data_path = vim.fn.stdpath("data")
-local switcheroo_file = data_path .. "/Switcheroo/SelectedTheme"
-
-local function get_initial_theme()
-  local file = io.open(switcheroo_file, "r")
-  if file then
-    file:close()
-    -- Switcheroo's save file exists; let it load the theme automatically
-    return nil
-  else
-    -- FIRST INSTALL: No file exists yet, safe to force your pristine default choice
-    return "shekai" -- Change this to whatever colorscheme name you want first
-  end
-end
-
-local initial_theme = get_initial_theme()
-
-
-
 require("lazy").setup({
-	opts =
-	{
-		autocmds = false,
-		keymaps = false,
-		colorscheme = initial_theme,
-
-	},
+	install = { colorscheme = { "shekai", "habamax" } },
 	spec = {
 		-- add LazyVim and import its plugins
 		-- { "LazyVim/LazyVim" },
@@ -59,8 +34,6 @@ require("lazy").setup({
 		version = false, -- always use the latest git commit
 		-- version = "*", -- try installing the latest stable version for plugins that support semver
 	},
-	-- install = { colorscheme = { "tokyonight"} },
-	-- install = {colorscheme = {"tokyonight"}},
 	rocks = {
 		enabled = false,
 	},

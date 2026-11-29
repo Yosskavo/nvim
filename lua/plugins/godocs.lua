@@ -1,6 +1,7 @@
 return {
   "fredrikaverpil/godoc.nvim",
   version = "*",
+  cmd = { "GoDoc" },
   dependencies = {
     { "nvim-telescope/telescope.nvim" },
     -- { "nvim-telescope/telescope.nvim" }, -- optional

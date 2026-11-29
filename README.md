@@ -48,7 +48,15 @@ Then open Neovim and allow lazy.nvim to install plugins.
 - File explorer (Oil float): `-`
 - LazyGit: `<leader>lg`
 - Open dashboard: `<localleader>d` (default: `\\d`)
-- Theme switcher: `<A-t>`
+- AI agents: `<localleader>ai` (chat), `<localleader>as` (switch provider)
+- Format: `<leader>cf`; check/run: `<localleader>sc`
+- [Language and AI setup](./docs/languages-ai.md)
+- [Debugging, testing, project tools and productivity](./docs/development-workflows.md)
+- Project images: `<leader>fi`; open image: `:ImageOpen <path>`
+- [Image viewer setup](./docs/images.md)
+- Theme switcher: `<A-t>` (preview, Enter to save, cancel to restore)
+- Apply and save directly: `:ThemeSet <name>`
+- [Theme behavior and troubleshooting](./docs/themes.md)
 
 ## Main Features
 
@@ -59,6 +67,8 @@ Then open Neovim and allow lazy.nvim to install plugins.
 - Troubleshooting UI via Trouble and diagnostics floats
 - Project and Makefile generators (`:NewProject`, `:GenMake`)
 - Interactive repository clone helper (`:Clone`)
+
+- Debugging, tests, tasks, sessions, focus mode and project settings: [Development workflow](./docs/workflow.md)
 
 ## Full Documentation
 

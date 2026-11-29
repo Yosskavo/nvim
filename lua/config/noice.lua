@@ -33,7 +33,8 @@ function M.setup()
 		  -- Change the icon for man
 		  man = { pattern = "^:%s*Man%s+", icon = "󱌎 ", lang = "bash" },
 		},
-	messages = {
+	  },
+    messages = {
 		-- NOTE: If you enable messages, then the cmdline is enabled automatically.
 		-- This is a current Neovim limitation.
 		enabled = true, -- enables the Noice messages UI
@@ -42,16 +43,15 @@ function M.setup()
 		view_warn = "notify", -- view for warnings
 		view_history = "messages", -- view for :messages
 		view_search = "virtualtext", -- view for search count messages. Set to `false` to disable
-	},
-	  },
+    },
     views = {
       cmdline_popup = {
         position = {
-          row = 5,
+          row = "10%",
           col = "50%",
         },
         size = {
-          width = 60,
+          width = "80%",
           height = "auto",
         },
 		border =
@@ -66,12 +66,12 @@ function M.setup()
       popupmenu = {
         relative = "editor",
         position = {
-          row = 8,
+          row = "25%",
           col = "50%",
         },
         size = {
-          width = 60,
-          height = 10,
+          width = "80%",
+          height = "30%",
         },
         border = {
           style = "rounded",

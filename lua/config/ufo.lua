@@ -9,6 +9,7 @@ return function(_, opts)
     local newVirtText = {}
     local suffix = (" 󰁂 %d lines "):format(endLnum - lnum)
     local sufWidth = vim.fn.strdisplaywidth(suffix)
+    if sufWidth >= width then return { { truncate(suffix, math.max(0, width)), "MoreMsg" } } end
     local targetWidth = width - sufWidth
     local curWidth = 0
 
@@ -30,11 +31,7 @@ return function(_, opts)
       curWidth = curWidth + chunkWidth
     end
 
-    local bmeta = vim.b.gitsigns_blame_line_dict
-    local author = (bmeta and bmeta.author) and (" • " .. bmeta.author) or ""
-    
     table.insert(newVirtText, { suffix, "MoreMsg" })
-    table.insert(newVirtText, { author, "Comment" }) 
     return newVirtText
   end
 
@@ -43,8 +40,8 @@ return function(_, opts)
     close_fold_kinds_for_ft = {
         oil = {} 
     },
-    provider_selector = function()
-        if vim.bo.filetype == 'oil' then
+    provider_selector = function(_, filetype)
+        if filetype == 'oil' then
             return '' 
         end
         return {'treesitter', 'indent'}

@@ -1,29 +1,14 @@
 local M = {}
 
 function M.setup()
-  local mason_lspconfig = require("mason-lspconfig")
-  local lspconfig = require("lspconfig")
-  local base = require("config.lspconfig").config
-
-  local has_cmp, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
-  if has_cmp then
-    base.capabilities = vim.tbl_deep_extend("force", base.capabilities or {}, cmp_nvim_lsp.default_capabilities())
-  end
-
-  local servers = {
-    "lua_ls",
-    -- "pyright",
-    -- "bashls",
-    -- "gopls",
-    -- "dockerls",
-    -- "docker_compose_language_service",
-    -- "yamlls",
-    -- "jsonls",
-    -- "terraformls",
-  }
+  local mason = require("mason-lspconfig")
+  local base = vim.deepcopy(require("config.lspconfig").config)
+  base.capabilities = vim.tbl_deep_extend("force", base.capabilities or {},
+    require("cmp_nvim_lsp").default_capabilities())
+  vim.lsp.config("*", base)
 
   -- Setup system clangd directly with full inlay hints & placeholder support
-  lspconfig.clangd.setup(vim.tbl_extend("force", base, {
+  vim.lsp.config("clangd", {
     cmd = {
       "clangd",
       "--background-index",
@@ -46,21 +31,9 @@ function M.setup()
       },
     },
     filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
-  }))
+  })
 
-  -- Setup Odin Language Server (ols) if available
-  if lspconfig.ols then
-    lspconfig.ols.setup(base)
-  end
-
-  mason_lspconfig.setup({
-    ensure_installed = servers,
-    handlers = {
-      function(server_name)
-        lspconfig[server_name].setup(base)
-      end,
-      ["lua_ls"] = function()
-        lspconfig.lua_ls.setup(vim.tbl_extend("force", base, {
+  vim.lsp.config("lua_ls", {
           settings = {
             Lua = {
               hint = {
@@ -75,10 +48,8 @@ function M.setup()
               },
             },
           },
-        }))
-      end,
-      ["bashls"] = function()
-        lspconfig.bashls.setup(vim.tbl_extend("force", base, {
+  })
+  vim.lsp.config("bashls", {
           cmd = { "bash-language-server", "start" },
           filetypes = { "sh", "bash" },
           settings = {
@@ -86,10 +57,8 @@ function M.setup()
               globPattern = "**/*@(.sh|.inc|.bash|.command)",
             },
           },
-        }))
-      end,
-      ["gopls"] = function()
-        lspconfig.gopls.setup(vim.tbl_extend("force", base, {
+  })
+  vim.lsp.config("gopls", {
           settings = {
             gopls = {
               analyses = {
@@ -109,10 +78,8 @@ function M.setup()
               },
             },
           },
-        }))
-      end,
-      ["pyright"] = function()
-        lspconfig.pyright.setup(vim.tbl_extend("force", base, {
+  })
+  vim.lsp.config("pyright", {
           settings = {
             python = {
               analysis = {
@@ -122,10 +89,8 @@ function M.setup()
               },
             },
           },
-        }))
-      end,
-      ["yamlls"] = function()
-        lspconfig.yamlls.setup(vim.tbl_extend("force", base, {
+  })
+  vim.lsp.config("yamlls", {
           settings = {
             yaml = {
               schemaStore = { enable = true },
@@ -137,10 +102,8 @@ function M.setup()
               },
             },
           },
-        }))
-      end,
-      ["jsonls"] = function()
-        lspconfig.jsonls.setup(vim.tbl_extend("force", base, {
+  })
+  vim.lsp.config("jsonls", {
           settings = {
             json = {
               schemas = {
@@ -155,10 +118,41 @@ function M.setup()
               },
             },
           },
-        }))
-      end,
-    },
   })
+
+  vim.lsp.config("asm_lsp", { filetypes = { "asm", "nasm", "vmasm" } })
+  vim.lsp.config("zls", {})
+  vim.lsp.config("ols", {})
+
+  local enabled = require("core.state").get("lsp_autostart", true) == true
+  local servers = {
+    lua_ls = "lua-language-server",
+    gopls = "gopls",
+    pyright = "pyright-langserver",
+    clangd = "clangd",
+    zls = "zls",
+    ols = "ols",
+    asm_lsp = "asm-lsp",
+  }
+  -- Prefer installed toolchains; only bootstrap servers with their prerequisites.
+  -- Zig and Odin servers must match their compiler versions.
+  local ensure = {}
+  for _, item in ipairs({
+    { "lua_ls" },
+    { "gopls", "go" },
+    { "pyright", "node" },
+  }) do
+    if vim.fn.executable(servers[item[1]]) ~= 1
+      and (not item[2] or vim.fn.executable(item[2]) == 1) then
+      ensure[#ensure + 1] = item[1]
+    end
+  end
+  mason.setup({ ensure_installed = ensure, automatic_enable = enabled })
+  if enabled then
+    for name, executable in pairs(servers) do
+      if vim.fn.executable(executable) == 1 then vim.lsp.enable(name) end
+    end
+  end
 end
 
 return M

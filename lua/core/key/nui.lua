@@ -4,7 +4,7 @@ local opts = { noremap = true, silent = true }
 vim.keymap.set("n", "<localleader>m", function()
   local extension = vim.fn.expand("%:e")
 
-  if extension == "cpp" or extension == "hpp" then
+  if vim.bo.filetype == "cpp" then
     require('cppman').open_cppman_for(vim.fn.expand("<cword>"))
   elseif extension == "c" or extension == "h" then
     -- This calls the function returned by lua/usr/man.lua

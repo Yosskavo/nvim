@@ -1,5 +1,6 @@
 return {
   "nvim-treesitter/nvim-treesitter",
+  branch = "main",
   build = ":TSUpdate",
   lazy = false,
   opts = {
@@ -8,14 +9,12 @@ return {
       -- Go
       "go", "gomod", "gowork", "gosum",
       -- Odin
-      "odin",
+      "odin", "zig", "asm", "nasm", "cmake",
       -- Web / Docs
       "html", "css", "man",
       -- DevOps / Infrastructure
       "dockerfile", "yaml", "json", "terraform", "hcl", "toml", "make"
     },
-    highlight = { enable = true },
-    indent = { enable = true },
   },
   config = function(_, opts) require("config.treesitter")(_, opts) end,
 }

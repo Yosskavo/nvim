@@ -7,20 +7,23 @@ local config_dir = vim.fn.stdpath("config")
 vim.api.nvim_create_user_command("InvertedUpdate", function()
     vim.notify(" Pulling latest config...", vim.log.levels.INFO, { title = "Updater" })
     
-    -- Run 'git pull' asynchronously in your config directory
-    vim.system({ 'git', 'pull' }, { cwd = config_dir }, function(out)
+    require("core.cmd.backup").backup(function(ok, result)
+        if not ok then
+            vim.notify("Update cancelled: backup failed: " .. result, vim.log.levels.ERROR)
+            return
+        end
+        vim.system({ 'git', 'pull', '--ff-only' }, { cwd = config_dir }, function(out)
         -- We must use vim.schedule to safely interact with the Neovim UI from a background job
         vim.schedule(function()
             if out.code == 0 then
-                vim.notify("󱞀 Config pulled successfully! Updating plugins...", vim.log.levels.INFO, { title = "Updater" })
-                -- Trigger Lazy to update plugins right after git pull finishes
-                vim.cmd("Lazy update")
+                vim.notify("󱞀 Config pulled successfully! Restart Neovim to apply changes. Use :Lazy restore to restore locked plugins.", vim.log.levels.INFO, { title = "Updater" })
             else
                 vim.notify("󱙐 Git pull failed. Are there merge conflicts?\n" .. (out.stderr or ""), vim.log.levels.ERROR, { title = "Updater" })
             end
         end)
+        end)
     end)
-end, { desc = "Pull latest git config and update plugins" })
+end, { desc = "Pull latest git config without updating plugin versions" })
 
 
 -- ==========================================

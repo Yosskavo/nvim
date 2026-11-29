@@ -4,7 +4,8 @@ function M.setup()
 	require("notify").setup(
 	{
 		stages = "slide",
-		timeout = 1000,
+		timeout = 3000,
+        background_colour = "#0f111a",
 		icons =
 		{
 			ERROR = " ",

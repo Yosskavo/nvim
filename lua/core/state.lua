@@ -1,61 +1,47 @@
 local M = {}
+local dir = vim.fn.stdpath("data")
+local path = dir .. "/persistent_toggles.json"
+local uv = vim.uv or vim.loop
 
--- Store the state in Neovim's standard data directory
-local state_file = vim.fn.stdpath("data") .. "/persistent_toggles.json"
-
--- Load the entire state dictionary from the file
 function M.load()
-  if vim.fn.filereadable(state_file) == 1 then
-    local f = io.open(state_file, "r")
-    if f then
-      local content = f:read("*a")
-      f:close()
-      if content and content ~= "" then
-        local ok, data = pcall(vim.json.decode, content)
-        if ok then
-          return data
-        end
-      end
-    end
-  end
-  return {}
+  local ok, lines = pcall(vim.fn.readfile, path)
+  if not ok then return {} end
+  local decoded, data = pcall(vim.json.decode, table.concat(lines, "\n"))
+  if not decoded or type(data) ~= "table" then return {} end
+  return data
 end
 
--- Save the dictionary back to the file
 function M.save(data)
-  local f = io.open(state_file, "w")
-  if f then
-    f:write(vim.json.encode(data))
-    f:close()
+  local tmp = path .. "." .. uv.os_getpid() .. "." .. tostring(uv.hrtime()) .. ".tmp"
+  local ok, err = pcall(function()
+    vim.fn.mkdir(dir, "p")
+    assert(vim.fn.writefile({ vim.json.encode(data) }, tmp) == 0, "write failed")
+    local renamed, reason = uv.fs_rename(tmp, path)
+    assert(renamed, reason)
+  end)
+  if not ok then
+    pcall(uv.fs_unlink, tmp)
+    vim.notify("Cannot save preferences: " .. tostring(err), vim.log.levels.ERROR)
   end
+  return ok
 end
 
--- Get a value, fallback to default if it doesn't exist
 function M.get(key, default)
-  local data = M.load()
-  if data[key] == nil then
-    return default
-  end
-  return data[key]
+  local value = M.load()[key]
+  if value == nil or (default ~= nil and type(value) ~= type(default)) then return default end
+  return value
 end
 
--- Set a value and save it
 function M.set(key, value)
   local data = M.load()
   data[key] = value
-  M.save(data)
+  return M.save(data)
 end
 
--- Toggle a boolean value permanently
 function M.toggle(key, default)
-  local data = M.load()
-  local current = data[key]
-  if current == nil then
-    current = default
-  end
-  data[key] = not current
-  M.save(data)
-  return data[key]
+  local current = M.get(key, default)
+  if M.set(key, not current) then return not current end
+  return current
 end
 
 return M
