@@ -38,7 +38,7 @@ function M.create(done)
   end
 
   git({ "git", "archive", "--format=tar", "--output=" .. dir .. "/config.tar", "HEAD" }, function()
-    git({ "git", "diff", "--binary", "--no-ext-diff", "--output=" .. dir .. "/local.patch", "HEAD", "--" }, function()
+    git({ "git", "diff", "--binary", "--no-ext-diff", "--no-textconv", "--output=" .. dir .. "/local.patch", "HEAD", "--" }, function()
       local personal = config .. "/lua/core/key/zz_local_overrides.lua"
       if uv.fs_stat(personal) then
         local copied, reason = uv.fs_copyfile(personal, dir .. "/zz_local_overrides.lua")
