@@ -3,7 +3,7 @@ return {
   dependencies = {
     "nvim-neotest/nvim-nio", "nvim-lua/plenary.nvim",
     "nvim-treesitter/nvim-treesitter",
-    "nvim-neotest/neotest-python", "fredrikaverpil/neotest-golang",
+    "nvim-neotest/neotest-python", "fredrikaverpil/neotest-golang", "nvim-neotest/neotest-plenary",
   },
   cmd = "Neotest",
   keys = {
@@ -22,6 +22,7 @@ return {
         else vim.notify(item[1] .. ": " .. tostring(adapter), vim.log.levels.WARN) end
       end
     end
+    adapters[#adapters + 1] = require("neotest-plenary")
     require("neotest").setup({ adapters = adapters })
   end,
 }
