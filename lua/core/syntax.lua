@@ -94,6 +94,8 @@ local function check_and_run(only_check)
     local cwd = vim.fs.dirname(file)
     local python = vim.fn.executable("python3") == 1 and "python3" or "python"
     local lua = vim.fn.executable("luajit") == 1 and "luajit" or "lua"
+    local project, project_error = require("core.project_settings").read(0)
+    if project_error then vim.notify(project_error, vim.log.levels.WARN) end
     local plan, reason = require("core.lang.runner").plan(ext, file, cwd, {
         filetype = vim.bo.filetype,
         temp = vim.fn.tempname(),
@@ -101,11 +103,11 @@ local function check_and_run(only_check)
         python = python,
         lua = lua,
         lua_checker = vim.fn.executable("luac") == 1 and "luac" or "luajit",
-        cpp_standard = vim.g.inverted_cpp_standard,
-        c_standard = vim.g.inverted_c_standard,
+        cpp_standard = project.cpp_standard or vim.g.inverted_cpp_standard,
+        c_standard = project.c_standard or vim.g.inverted_c_standard,
         cpp_compiler = vim.g.inverted_cpp_compiler,
         c_compiler = vim.g.inverted_c_compiler,
-        nasm_format = vim.g.inverted_nasm_format,
+        nasm_format = project.nasm_format or vim.g.inverted_nasm_format,
     })
     if not plan then vim.notify(reason, vim.log.levels.WARN); return end
     if vim.fn.executable(plan.check[1]) ~= 1 then
