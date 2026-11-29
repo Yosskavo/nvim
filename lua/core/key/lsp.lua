@@ -9,6 +9,7 @@ vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LS
 vim.keymap.set("n", "<leader>ti", function()
     local is_enabled = not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
     vim.lsp.inlay_hint.enable(is_enabled, { bufnr = 0 })
+    require("core.state").set("inlay_hints", is_enabled)
     vim.notify("LSP Inlay Hints: " .. (is_enabled and "Enabled" or "Disabled"), vim.log.levels.INFO, { title = "LSP" })
 end, { desc = "Toggle Inlay Hints" })
 
@@ -34,7 +35,7 @@ local function switch_source_header()
             for _, target_ext in ipairs(counterparts[ext]) do
                 local target = root .. "." .. target_ext
                 if vim.fn.filereadable(target) == 1 then
-                    vim.cmd("edit " .. target)
+                    vim.cmd.edit(vim.fn.fnameescape(target))
                     return
                 end
             end
