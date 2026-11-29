@@ -6,13 +6,8 @@ function M.setup()
 		separator_style = { '', '' },
       mode = "buffers",
       -- This matches your Barbar 'focus_on_close' behavior
-      close_command = "bdelete! %d",
-      right_mouse_command = "bdelete! %d",
-      -- CLEAN FILENAMES (No long paths)
-      -- Setting this to 'none' stops showing folder paths for same-named files
-      duplicate_symbols = {
-        ancestor = "none",
-      },
+      close_command = "bdelete %d",
+      right_mouse_command = "bdelete %d",
 
       -- Matching your Barbar 'hide.extensions'
       show_buffer_icons = true,
