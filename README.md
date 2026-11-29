@@ -41,6 +41,8 @@ Then open Neovim and allow lazy.nvim to install plugins.
 
 ## Quick Start
 
+- [WhichKey categories and shortcuts](./docs/which-key.md)
+
 - Leader key: `<Space>`
 - Local leader: `\\`
 - Find files: `<leader><leader>`
