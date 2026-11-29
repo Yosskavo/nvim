@@ -9,6 +9,7 @@ M.aliases = {
   { "<localleader>Dv", "<leader>lv", "Check memory leaks" },
   { "<leader>nh", "<leader>wn", "Notification history" },
   { "<leader>ut", "<leader>tp", "Toggle transparency" },
+  { "<leader>ui", "<leader>ti", "Toggle inlay hints" },
   { "<leader>fs", "<localleader>sw", "Spelling suggestions" },
   { "<localleader>Tr", "<localleader>tr", "Run task" },
   { "<localleader>Tl", "<localleader>tl", "Task list" },
