@@ -120,14 +120,37 @@ function M.setup()
           },
   })
 
+  vim.lsp.config("asm_lsp", { filetypes = { "asm", "nasm", "vmasm" } })
+  vim.lsp.config("zls", {})
+  vim.lsp.config("ols", {})
+
   local enabled = require("core.state").get("lsp_autostart", true) == true
-  mason.setup({
-    ensure_installed = { "lua_ls" },
-    automatic_enable = enabled,
-  })
+  local servers = {
+    lua_ls = "lua-language-server",
+    gopls = "gopls",
+    pyright = "pyright-langserver",
+    clangd = "clangd",
+    zls = "zls",
+    ols = "ols",
+    asm_lsp = "asm-lsp",
+  }
+  -- Prefer installed toolchains; only bootstrap servers with their prerequisites.
+  -- Zig and Odin servers must match their compiler versions.
+  local ensure = {}
+  for _, item in ipairs({
+    { "lua_ls" },
+    { "gopls", "go" },
+    { "pyright", "node" },
+  }) do
+    if vim.fn.executable(servers[item[1]]) ~= 1
+      and (not item[2] or vim.fn.executable(item[2]) == 1) then
+      ensure[#ensure + 1] = item[1]
+    end
+  end
+  mason.setup({ ensure_installed = ensure, automatic_enable = enabled })
   if enabled then
-    for _, name in ipairs({ "clangd", "ols" }) do
-      if vim.fn.executable(name) == 1 then vim.lsp.enable(name) end
+    for name, executable in pairs(servers) do
+      if vim.fn.executable(executable) == 1 then vim.lsp.enable(name) end
     end
   end
 end
