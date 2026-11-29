@@ -61,7 +61,7 @@ require('telescope').setup{
     },
     pickers = {
         find_files = {
-			find_command = { "rg", "--files", "--color", "never", "--hidden", "--smart-case", "-g", "!.git" },
+			find_command = vim.fn.executable("rg") == 1 and { "rg", "--files", "--color", "never", "--hidden", "-g", "!.git" } or nil,
             prompt_prefix = " 󰈞 ",
             prompt_title = "search for a file",
             default_text = "",
