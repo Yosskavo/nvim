@@ -30,6 +30,10 @@ vim.api.nvim_create_user_command("Disassemble", function(opts)
   end
   file = vim.fn.fnamemodify(file, ":p")
   if vim.fn.filereadable(file) ~= 1 then warn("Binary is not readable"); return end
+  local stat = (vim.uv or vim.loop).fs_stat(file)
+  if not stat or stat.type ~= "file" or stat.size > 20 * 1024 * 1024 then
+    warn("Disassembly requires a regular file up to 20 MiB"); return
+  end
   local exe = vim.fn.executable("llvm-objdump") == 1 and "llvm-objdump" or "objdump"
   if vim.fn.executable(exe) ~= 1 then warn("Install llvm-objdump or objdump"); return end
   vim.system({ exe, "-d", "--", file }, { text = true, timeout = 15000 }, function(result)
