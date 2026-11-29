@@ -3,3 +3,5 @@
 .note.txt
 
 /lua/core/key/zz_local_overrides.lua
+
+/lua/core/key/local_overrides.lua
