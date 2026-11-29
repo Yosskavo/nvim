@@ -25,7 +25,6 @@ return {
         max_height = 30,
       },
       convert = { notify = true },
-      math = { enabled = false },
     },
     bigfile = { enabled = true },
     dashboard = { enabled = false },
