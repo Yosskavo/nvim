@@ -7,6 +7,9 @@ vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
     if not vim.api.nvim_buf_is_valid(buf) or not vim.bo[buf].modified
       or vim.bo[buf].buftype ~= "" or not vim.bo[buf].modifiable
       or vim.bo[buf].readonly or vim.api.nvim_buf_get_name(buf) == "" then return end
+    if not require("core.state").get("autosave", true) then return end
+    local project = require("core.project")
+    if not project.settings(project.root(buf)).autosave then return end
     local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
       vim.cmd("silent update")
     end)
