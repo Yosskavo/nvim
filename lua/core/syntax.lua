@@ -90,7 +90,13 @@ end
 
 local function check_and_run()
     local ext = vim.fn.expand("%:e")
-    local file = vim.fn.expand("%")
+    local file = vim.fn.expand("%:p")
+    if file == "" or vim.bo.buftype ~= "" then
+        vim.notify("Open a source file first", vim.log.levels.WARN)
+        return
+    end
+    local saved, save_err = pcall(vim.cmd, "silent update")
+    if not saved then vim.notify(tostring(save_err), vim.log.levels.ERROR); return end
     local cmd = {}
     local title = ""
 
@@ -127,27 +133,37 @@ local function check_and_run()
         return
     end
 
-    -- 2. Execute Syntax Check
-    vim.system(cmd, { text = true }, function(obj)
+    if vim.fn.executable(cmd[1]) ~= 1 then
+        vim.notify(cmd[1] .. " is not installed", vim.log.levels.WARN)
+        return
+    end
+    local started, err = pcall(vim.system, cmd, { text = true }, function(obj)
         vim.schedule(function()
             if obj.code == 0 then
                 -- IF SYNTAX IS CLEAN -> RUN THE FILE
                 vim.cmd("cclose")
                 vim.notify("Syntax OK! Running...", vim.log.levels.INFO, { title = "Syntax Runner" })
                 -- Open a terminal to see the output
+                local run
                 if ext == "py" then
-                    vim.cmd("split | term python3 " .. file)
+                    run = { "python3", file }
                 elseif ext == "lua" then
-                    local lua_bin = vim.fn.executable("luajit") == 1 and "luajit" or "lua"
-                    vim.cmd("split | term " .. lua_bin .. " " .. file)
-                elseif ext == "c" then
-                    vim.cmd("split | term gcc " .. file .. " -o out && ./out && rm -f out")
-                elseif ext == "cpp" then
-                    vim.cmd("split | term g++ " .. file .. " -o out && ./out && rm -f out")
+                    run = { vim.fn.executable("luajit") == 1 and "luajit" or "lua", file }
+                elseif ext == "c" or ext == "cpp" or ext == "cc" then
+                    local compiler = ext == "c" and "gcc" or "g++"
+                    local output = vim.fn.tempname()
+                    run = { "sh", "-c", 'trap \'rm -f -- "$2"\' EXIT; "$1" "$3" -o "$2" && "$2"', "runner", compiler, output, file }
                 elseif ext == "go" then
-                    vim.cmd("split | term go run " .. file)
+                    run = { "go", "run", file }
                 elseif ext == "odin" then
-                    vim.cmd("split | term odin run " .. file)
+                    run = { "odin", "run", file }
+                end
+                if run and vim.fn.executable(run[1]) == 1 then
+                    vim.cmd("split")
+                    local job = vim.fn.jobstart(run, { term = true })
+                    if job <= 0 then vim.notify("Unable to start runner", vim.log.levels.ERROR) end
+                elseif run then
+                    vim.notify(run[1] .. " is not installed", vim.log.levels.WARN)
                 end
             else
                 -- IF SYNTAX FAILS -> SHOW ERRORS
@@ -158,6 +174,7 @@ local function check_and_run()
             end
         end)
     end)
+    if not started then vim.notify(tostring(err), vim.log.levels.ERROR) end
 end
 
 -- --- Keymap ---
