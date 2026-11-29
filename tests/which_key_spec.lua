@@ -2,7 +2,10 @@ local M = dofile("lua/core/key_categories.lua")
 local config = dofile("lua/config/which-key.lua")
 local mapped, writes = {}, {}
 vim = {
-  fn = { maparg = function(lhs, mode) assert(mode == "n"); return mapped[lhs] or "" end },
+  fn = { maparg = function(lhs, mode, abbr, dict)
+    assert(mode == "n" and not abbr and dict)
+    return mapped[lhs] and { rhs = mapped[lhs], buffer = 0 } or {}
+  end },
   keymap = { set = function(mode, lhs, rhs, opts)
     assert(mode == "n" and opts.remap and opts.silent and opts.desc ~= "")
     mapped[lhs] = rhs
