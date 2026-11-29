@@ -1,13 +1,24 @@
--- this is for autosave
+local group = vim.api.nvim_create_augroup("SimpleAutoSave", { clear = true })
+local reported = {}
 vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
-    group = vim.api.nvim_create_augroup("SimpleAutoSave", { clear = true }),
-    pattern = "*",
-    callback = function()
-        -- Check if buffer is modified, is a normal file, and has a filename
-        if vim.bo.modified and vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
-            -- Use pcall (protected call) to prevent error messages from popping up
-			-- require("notify")("auto-save")
-            pcall(vim.cmd, "silent! write")
-        end
-    end,
+  group = group,
+  callback = function(args)
+    local buf = args.buf
+    if not vim.api.nvim_buf_is_valid(buf) or not vim.bo[buf].modified
+      or vim.bo[buf].buftype ~= "" or not vim.bo[buf].modifiable
+      or vim.bo[buf].readonly or vim.api.nvim_buf_get_name(buf) == "" then return end
+    local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+      vim.cmd("silent update")
+    end)
+    if ok then
+      reported[buf] = nil
+    elseif reported[buf] ~= tostring(err) then
+      reported[buf] = tostring(err)
+      vim.notify("Autosave failed: " .. tostring(err), vim.log.levels.WARN)
+    end
+  end,
+})
+vim.api.nvim_create_autocmd("BufWipeout", {
+  group = group,
+  callback = function(args) reported[args.buf] = nil end,
 })
