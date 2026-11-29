@@ -1,3 +1,5 @@
 return {
-    "yosskavo/shekai.nvim",
+  "yosskavo/shekai.nvim",
+  lazy = false,
+  priority = 1000,
 }
