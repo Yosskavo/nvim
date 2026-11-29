@@ -1,18 +1,23 @@
 -- Add this helper function outside the command to keep things clean
-local function perform_clone(provider, owner, repo, proto, dest_path)
+local function perform_clone(provider, owner, repo, proto, dest_path, local_name)
     local base = (proto == "HTTPS") and provider.https or provider.ssh
     local url = base .. owner .. "/" .. repo .. ".git"
-    local final_dest = vim.fn.expand(dest_path) .. "/" .. repo
+    local_name = local_name or repo
+    if not local_name:match("^[%w_.%-]+$") or local_name == "." or local_name == ".." then
+        vim.notify("Invalid destination folder name", vim.log.levels.ERROR)
+        return
+    end
+    local final_dest = vim.fn.expand(dest_path) .. "/" .. local_name
 
     -- Check if it exists
-    if vim.fn.isdirectory(final_dest) == 1 then
+    if (vim.uv or vim.loop).fs_stat(final_dest) then
         vim.ui.input({ prompt = "  Folder '" .. repo .. "' exists. New name: " }, function(new_name)
             if not new_name or new_name == "" then
                 vim.notify("Clone aborted.", vim.log.levels.WARN)
                 return
             end
             -- Recursively call this function with the new name
-            perform_clone(provider, owner, new_name, proto, dest_path)
+            perform_clone(provider, owner, repo, proto, dest_path, new_name)
         end)
         return
     end
@@ -45,9 +50,11 @@ vim.api.nvim_create_user_command("Clone", function()
             vim.ui.input({ prompt = "  Repo Name: " }, function(repo)
                 if not repo or repo == "" then return end
                 vim.ui.select({ "SSH", "HTTPS" }, { prompt = "󰒃 Protocol: " }, function(protocol)
-                    local proto = protocol or "SSH"
+                    if not protocol then return end
+                    local proto = protocol
                     vim.ui.input({ prompt = "  Path (Enter for ~/Desktop): " }, function(path)
-                        local target_path = (path == "" or not path) and "~/Desktop" or path
+                        if path == nil then return end
+                        local target_path = path == "" and "~/Desktop" or path
                         perform_clone(provider, owner, repo, proto, target_path)
                     end)
                 end)
