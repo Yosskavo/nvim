@@ -17,6 +17,8 @@ Theme specs are in `lua/theme/*.lua`.
 - `neanias/everforest-nvim` (`everforest`)
 - `navarasu/onedark.nvim` / `olimorris/onedarkpro.nvim` (`onedark`, `onedark_dark`, `onedark_vivid`, `onelight`)
 
+- `kepano/flexoki-neovim` (`flexoki-dark`, `flexoki-light`)
+
 ## Using the theme picker
 
 Press `Alt+t` in normal mode or run `:Switcheroo`. The existing command name is retained for compatibility, but the picker is now implemented directly with Telescope.
