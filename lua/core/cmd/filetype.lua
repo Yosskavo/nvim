@@ -7,6 +7,7 @@ vim.filetype.add({
         gotmpl = "gotmpl",
         zig = "zig",
         odin = "odin",
+        asm = "nasm",
         nasm = "nasm",
         s = "asm",
         S = "asm",
