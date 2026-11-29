@@ -12,7 +12,7 @@ vim.api.nvim_create_user_command("InvertedSettings", function()
     { "Theme", function() vim.cmd("Switcheroo") end },
     { "Focus mode", function() vim.cmd("ZenMode") end },
     { "Project settings", function() vim.cmd("ProjectSettings") end },
-    { "Keymap settings", function() vim.cmd("InvertedKeymaps") end },
+    { "Keymap settings", function() vim.cmd("KeymapSettings") end },
   }
   vim.ui.select(items, { prompt = "Inverted settings", format_item = function(item) return item[1] end },
     function(item) if item then item[2]() end end)
