@@ -10,6 +10,7 @@ function M.spec()
     category("<leader>c", "Code", "󰅩 ", "cyan"),
     category("<leader>d", "Documentation", "󰈙 ", "azure"),
     category("<leader>f", "Files & Search", "󰍉 ", "blue"),
+    category("<leader>g", "Peek Navigation", "󰈇 ", "cyan"),
     category("<leader>h", "Harpoon", "󰃀 ", "orange"),
     category("<leader>m", "Make", "󰆍 ", "orange"),
     category("<leader>n", "Notifications", "󰂚 ", "yellow"),
