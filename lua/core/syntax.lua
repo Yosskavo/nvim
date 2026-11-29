@@ -1,9 +1,3 @@
--- Import the language modules
-local c_cpp = require("core.lang.c_cpp")
-local norm = require("core.lang.norm")
-local python = require("core.lang.python")
-
--- UI Helper: Floating Quickfix Window (Keep this here as it's a shared UI tool)
 local function make_qf_float(title_text)
     local qf_winid = vim.fn.getqflist({ winid = 0 }).winid
     if qf_winid > 0 then
@@ -88,95 +82,67 @@ end
 -- --- UI Helper ---
 
 
-local function check_and_run()
+local function check_and_run(only_check)
     local ext = vim.fn.expand("%:e")
     local file = vim.fn.expand("%:p")
     if file == "" or vim.bo.buftype ~= "" then
         vim.notify("Open a source file first", vim.log.levels.WARN)
         return
     end
-    local saved, save_err = pcall(vim.cmd, "silent update")
-    if not saved then vim.notify(tostring(save_err), vim.log.levels.ERROR); return end
-    local cmd = {}
-    local title = ""
-
-    -- 1. Define Logic per Extension
-    if ext == "c" then
-        cmd = { "gcc", "-fsyntax-only", "-Wall", "-Wextra", "-Werror", file }
-        title = " C Syntax Check "
-    elseif ext == "cpp" or ext == "cc" then
-        cmd = { "g++", "-fsyntax-only", "-Wall", "-Wextra", "-Werror", file }
-        title = " C++ Syntax Check "
-    elseif ext == "py" then
-        if vim.fn.executable("flake8") == 1 then
-            cmd = { "flake8", file }
-            title = " Python Lint (flake8) "
-        else
-            cmd = { "python3", "-m", "py_compile", file }
-            title = " Python Syntax Check "
-        end
-    elseif ext == "lua" then
-        if vim.fn.executable("luac") == 1 then
-            cmd = { "luac", "-p", file }
-        else
-            cmd = { "luajit", "-bl", file }
-        end
-        title = " Lua Syntax Check "
-    elseif ext == "go" then
-        cmd = { "go", "vet", file }
-        title = " Go Vet Check "
-    elseif ext == "odin" then
-        cmd = { "odin", "check", file }
-        title = " Odin Check "
-    else
-        vim.notify("No runner configured for ." .. ext, vim.log.levels.WARN, { title = "Syntax Runner" })
+    local saved, err = pcall(vim.cmd, "silent update")
+    if not saved then vim.notify(tostring(err), vim.log.levels.ERROR); return end
+    local cwd = vim.fs.dirname(file)
+    local python = vim.fn.executable("python3") == 1 and "python3" or "python"
+    local lua = vim.fn.executable("luajit") == 1 and "luajit" or "lua"
+    local plan, reason = require("core.lang.runner").plan(ext, file, cwd, {
+        filetype = vim.bo.filetype,
+        temp = vim.fn.tempname(),
+        go_project = vim.fs.root(file, { "go.mod", "go.work" }) ~= nil,
+        python = python,
+        lua = lua,
+        lua_checker = vim.fn.executable("luac") == 1 and "luac" or "luajit",
+        cpp_standard = vim.g.inverted_cpp_standard,
+        c_standard = vim.g.inverted_c_standard,
+        cpp_compiler = vim.g.inverted_cpp_compiler,
+        c_compiler = vim.g.inverted_c_compiler,
+        nasm_format = vim.g.inverted_nasm_format,
+    })
+    if not plan then vim.notify(reason, vim.log.levels.WARN); return end
+    if vim.fn.executable(plan.check[1]) ~= 1 then
+        vim.notify(plan.check[1] .. " is not installed", vim.log.levels.WARN)
         return
     end
-
-    if vim.fn.executable(cmd[1]) ~= 1 then
-        vim.notify(cmd[1] .. " is not installed", vim.log.levels.WARN)
-        return
-    end
-    local started, err = pcall(vim.system, cmd, { text = true }, function(obj)
+    local started, launch_err = pcall(vim.system, plan.check, { text = true, cwd = plan.cwd }, function(obj)
         vim.schedule(function()
-            if obj.code == 0 then
-                -- IF SYNTAX IS CLEAN -> RUN THE FILE
+            if obj.code ~= 0 then
+                local output = (obj.stdout or "") .. "\n" .. (obj.stderr or "")
+                vim.fn.setqflist({}, "r", { title = plan.title, lines = vim.split(output, "\n", { trimempty = true }) })
                 vim.cmd("cclose")
-                vim.notify("Syntax OK! Running...", vim.log.levels.INFO, { title = "Syntax Runner" })
-                -- Open a terminal to see the output
-                local run
-                if ext == "py" then
-                    run = { "python3", file }
-                elseif ext == "lua" then
-                    run = { vim.fn.executable("luajit") == 1 and "luajit" or "lua", file }
-                elseif ext == "c" or ext == "cpp" or ext == "cc" then
-                    local compiler = ext == "c" and "gcc" or "g++"
-                    local output = vim.fn.tempname()
-                    run = { "sh", "-c", 'trap \'rm -f -- "$2"\' EXIT; "$1" "$3" -o "$2" && "$2"', "runner", compiler, output, file }
-                elseif ext == "go" then
-                    run = { "go", "run", file }
-                elseif ext == "odin" then
-                    run = { "odin", "run", file }
+                if vim.o.columns > 24 and vim.o.lines > 10 then
+                    make_qf_float(plan.title)
+                else
+                    vim.cmd("copen")
                 end
-                if run and vim.fn.executable(run[1]) == 1 then
-                    vim.cmd("split")
-                    local job = vim.fn.jobstart(run, { term = true })
-                    if job <= 0 then vim.notify("Unable to start runner", vim.log.levels.ERROR) end
-                elseif run then
-                    vim.notify(run[1] .. " is not installed", vim.log.levels.WARN)
-                end
-            else
-                -- IF SYNTAX FAILS -> SHOW ERRORS
-                local output = (obj.stdout or "") .. (obj.stderr or "")
-                local lines = vim.split(output, "\n")
-                vim.fn.setqflist({}, 'r', { title = title, lines = lines })
-                make_qf_float(title)
+                return
             end
+            vim.cmd("cclose")
+            if only_check or not plan.run then
+                vim.notify(plan.title .. ": check passed", vim.log.levels.INFO)
+                return
+            end
+            if vim.fn.executable(plan.run[1]) ~= 1 then
+                vim.notify(plan.run[1] .. " is not installed", vim.log.levels.WARN)
+                return
+            end
+            vim.cmd("botright new")
+            local ok, job = pcall(vim.fn.jobstart, plan.run, { term = true, cwd = plan.cwd })
+            if not ok or job <= 0 then vim.notify("Unable to start runner: " .. tostring(job), vim.log.levels.ERROR) end
         end)
     end)
-    if not started then vim.notify(tostring(err), vim.log.levels.ERROR) end
+    if not started then vim.notify(tostring(launch_err), vim.log.levels.ERROR) end
 end
 
--- --- Keymap ---
-vim.keymap.set("n", "<localleader>sc", check_and_run, { desc = "Check syntax and Run" })
-vim.keymap.set("n", "<localleader>e", function() make_qf_float(" Errors ") end, {desc = "error's buffer"})
+vim.api.nvim_create_user_command("LanguageCheck", function() check_and_run(true) end, { desc = "Check current source" })
+vim.api.nvim_create_user_command("LanguageRun", function() check_and_run(false) end, { desc = "Check and run current source" })
+vim.keymap.set("n", "<localleader>sc", "<cmd>LanguageRun<CR>", { desc = "Check syntax and run" })
+vim.keymap.set("n", "<localleader>e", function() make_qf_float(" Errors ") end, { desc = "Errors buffer" })
