@@ -73,11 +73,6 @@ M.on_attach = function(client, bufnr)
   map("n", "<leader>ra", vim.lsp.buf.rename, opts "Rename symbol")
 end
 
--- disable semantic tokens
-M.on_init = function(client)
-  client.server_capabilities.semanticTokensProvider = nil
-end
-
 M.capabilities = vim.lsp.protocol.make_client_capabilities()
 if M.capabilities.textDocument and M.capabilities.textDocument.hover then
   M.capabilities.textDocument.hover.contentFormat = { "markdown", "plaintext" }
@@ -85,7 +80,6 @@ end
 
 M.config = {
   on_attach = M.on_attach,
-  on_init = M.on_init,
   capabilities = M.capabilities,
 }
 
