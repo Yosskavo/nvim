@@ -42,7 +42,7 @@ M.on_attach = function(client, bufnr)
   end
 
   -- Enable Inlay Hints persistently
-  if client and client.supports_method("textDocument/inlayHint") then
+  if client and client:supports_method("textDocument/inlayHint", bufnr) then
     local inlay_hints_enabled = require("core.state").get("inlay_hints", true)
     vim.lsp.inlay_hint.enable(inlay_hints_enabled, { bufnr = bufnr })
   end
@@ -87,7 +87,6 @@ M.config = {
   on_attach = M.on_attach,
   on_init = M.on_init,
   capabilities = M.capabilities,
-  autostart = require("core.state").get("lsp_autostart", true),
 }
 
 return M
