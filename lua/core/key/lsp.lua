@@ -27,8 +27,11 @@ local function switch_source_header()
         local counterparts = {
             c = { "h" },
             h = { "c", "cpp" },
-            cpp = { "hpp", "h" },
-            hpp = { "cpp", "c" },
+            cpp = { "hpp", "h", "hh", "hxx" },
+            hpp = { "cpp", "cc", "cxx", "c" },
+            cxx = { "hxx", "hpp", "h", "hh" },
+            hxx = { "cxx", "cpp", "cc" },
+            hh = { "cc", "cpp", "cxx" },
             cc = { "hh", "h", "hpp" },
         }
         if counterparts[ext] then
