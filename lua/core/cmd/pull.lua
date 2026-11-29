@@ -12,15 +12,13 @@ vim.api.nvim_create_user_command("InvertedUpdate", function()
         -- We must use vim.schedule to safely interact with the Neovim UI from a background job
         vim.schedule(function()
             if out.code == 0 then
-                vim.notify("󱞀 Config pulled successfully! Updating plugins...", vim.log.levels.INFO, { title = "Updater" })
-                -- Trigger Lazy to update plugins right after git pull finishes
-                vim.cmd("Lazy update")
+                vim.notify("󱞀 Config pulled successfully! Restart Neovim to apply changes. Use :Lazy restore to restore locked plugins.", vim.log.levels.INFO, { title = "Updater" })
             else
                 vim.notify("󱙐 Git pull failed. Are there merge conflicts?\n" .. (out.stderr or ""), vim.log.levels.ERROR, { title = "Updater" })
             end
         end)
     end)
-end, { desc = "Pull latest git config and update plugins" })
+end, { desc = "Pull latest git config without updating plugin versions" })
 
 
 -- ==========================================
