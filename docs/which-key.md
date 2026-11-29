@@ -7,9 +7,10 @@ Press Space for everyday editor operations and backslash for development workflo
 | Key | Group | Main actions |
 |---|---|---|
 | b | Buffers | close others, sort tabs/extension/directory |
-| c | Code | code actions, formatting, header/source, outline |
+| c | Code | definitions, declarations, implementations, references, formatting, header/source, outline |
 | d | Documentation | generate docs, C++ reference, contextual manual |
 | f | Files & Search | files, buffers, grep, images, projects, spelling |
+| g | Peek Navigation | Glance previews |
 | h | Harpoon | menu, next, previous |
 | m | Make | targets, run, terminal |
 | n | Notifications | jump to notification, clear |
