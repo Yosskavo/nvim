@@ -111,11 +111,18 @@ local headers = {
 }
 
 function M.setup()
-    -- 2. Seed the random generator using current epoch time
-    math.randomseed(os.time())
-    -- 3. Grab a random index pointing into the headers table
-    local random_index = math.random(1, #headers)
-    local chosen_header = headers[random_index]
+    local candidates = {}
+    for _, header in ipairs(headers) do
+        local widest = 0
+        for _, line in ipairs(header) do
+            widest = math.max(widest, vim.fn.strdisplaywidth(line))
+        end
+        if widest > 2 and widest <= vim.o.columns - 4 and #header + 16 <= vim.o.lines then
+            candidates[#candidates + 1] = header
+        end
+    end
+    local chosen_header = #candidates > 0 and candidates[math.random(#candidates)]
+        or { "", "Inverted-Nvim", "" }
 
     require("dashboard").setup({
             theme = "doom",
@@ -171,10 +178,12 @@ function M.setup()
                     },
                     {
                         icon = '  ',
-                        desc = 'config           ',
+                        desc = 'Configuration        ',
                         key = 'c',
                         key_format = ' [%s]',
-                        action = 'cd ~/.config/nvim | Telescope find_files',
+                        action = function()
+                            require("telescope.builtin").find_files({ cwd = vim.fn.stdpath("config") })
+                        end,
                     },
 					{
 						icon = '󰚰  ',
@@ -185,10 +194,12 @@ function M.setup()
 					},
 					{
 						icon = '󱂷  ',
-						desc = 'about the config     ',
+						desc = 'About                ',
 						key = 'a',
 						key_format = ' [%s]',
-						action = 'e ~/.config/nvim/README.md',
+						action = function()
+                            vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config") .. "/README.md"))
+                        end,
 					},
                     {
                         icon = '  ',
@@ -202,7 +213,6 @@ function M.setup()
                     local current_theme = vim.g.colors_name or "default"
                     return {
                         "You can change theme by <A-t>",
-                        "Am Workin On Dyin",
                         " ", -- Adds a clean blank line separator
                         "  " .. os.date("%A, %B %d, %Y — %I:%M %p"),
                         "󰏘  current theme : " .. current_theme,
