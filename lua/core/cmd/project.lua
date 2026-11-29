@@ -59,7 +59,7 @@ re: fclean all
     else
         local cc = is_cpp(lang) and "c++" or "cc"
         local ext = is_cpp(lang) and "cpp" or "c"
-        local flags = is_cpp(lang) and ("-Wall -Wextra -std=c++" .. cpp_standard(lang)) or "-Wall -Wextra -std=c17"
+        local flags = is_cpp(lang) and ("-Wall -Wextra " .. (lang == "c++98 (42)" and "-Werror " or "") .. "-std=c++" .. cpp_standard(lang)) or "-Wall -Wextra -std=c17"
         
         return string.format([[
 # --- MAKEFILE COLORS ---
@@ -179,7 +179,7 @@ vim.api.nvim_create_user_command("NewProject", function()
         elseif build_sys == "cmake" then
             local cmake_lang = is_cpp(lang) and "CXX" or "C"
             local ext = is_cpp(lang) and "cpp" or "c"
-            local cmake_content = string.format("cmake_minimum_required(VERSION 3.10)\nproject(%s LANGUAGES %s)\nset(CMAKE_EXPORT_COMPILE_COMMANDS ON)\n\n", name, cmake_lang)
+            local cmake_content = string.format("cmake_minimum_required(VERSION 3.20)\nproject(%s LANGUAGES %s)\nset(CMAKE_EXPORT_COMPILE_COMMANDS ON)\n\n", name, cmake_lang)
             if is_cpp(lang) then
                 cmake_content = cmake_content .. "set(CMAKE_CXX_STANDARD " .. cpp_standard(lang) .. ")\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Werror)\n\n"
             else
