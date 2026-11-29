@@ -27,3 +27,15 @@ vim.api.nvim_create_user_command("LspTogglePersistent", function()
   vim.notify("LSP autostart " .. (enabled and "enabled" or "disabled")
     .. ". Restart to apply the Mason auto-enable policy.")
 end, { desc = "Toggle LSP autostart permanently" })
+
+vim.api.nvim_create_user_command("LspSymbolSearch", function() require("core.navigation").search() end, { desc = "Search project for symbol text (not semantic navigation)" })
+vim.api.nvim_create_user_command("LspNavigationInfo", function()
+  local nav = require("core.navigation")
+  local lines = { "Navigation capabilities for " .. vim.bo.filetype }
+  for _, kind in ipairs({ "definition", "declaration", "implementation", "type_definition", "references" }) do
+    local names = {}
+    for _, client in ipairs(nav.clients(0, kind)) do names[#names + 1] = client.name end
+    lines[#lines + 1] = kind .. ": " .. (#names > 0 and table.concat(names, ", ") or "unsupported / no attached server")
+  end
+  vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "LSP navigation" })
+end, { desc = "Inspect supported navigation methods" })
