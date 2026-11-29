@@ -139,6 +139,7 @@ function M.setup()
   local ensure = {}
   for _, item in ipairs({
     { "lua_ls" },
+    { "clangd" },
     { "gopls", "go" },
     { "pyright", "node" },
   }) do
