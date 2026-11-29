@@ -5,8 +5,8 @@ local groups = {
   ["Go"] = { "gopls", "goimports", "delve" },
   ["Python"] = { "pyright", "ruff", "debugpy" },
   ["Lua"] = { "lua-language-server", "stylua" },
-  ["Zig"] = { "zls" },
-  ["Odin"] = { "ols" },
+  ["Zig (match compiler version)"] = { "zls" },
+  ["Odin (match compiler version)"] = { "ols" },
 }
 
 vim.api.nvim_create_user_command("DevTools", function()
@@ -69,5 +69,5 @@ vim.api.nvim_create_user_command("InvertedHealth", function()
 end, { desc = "Show development tool health dashboard" })
 
 vim.api.nvim_create_user_command("InvertedProfile", function()
-  require("lazy").profile()
+  vim.cmd("Lazy profile")
 end, { desc = "Show plugin startup profile" })
