@@ -1,4 +1,4 @@
-local path = vim.fn.stdpath("config") .. "/lua/core/key/local_overrides.lua"
+local path = vim.fn.stdpath("config") .. "/lua/core/key/zz_local_overrides.lua"
 
 vim.api.nvim_create_user_command("KeymapSettings", function()
   vim.ui.select({ "Search current keymaps", "Edit local overrides" }, { prompt = "Keymap settings" }, function(choice)
