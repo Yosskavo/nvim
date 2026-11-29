@@ -51,6 +51,8 @@ Then open Neovim and allow lazy.nvim to install plugins.
 - AI agents: `<localleader>ai` (chat), `<localleader>as` (switch provider)
 - Format: `<leader>cf`; check/run: `<localleader>sc`
 - [Language and AI setup](./docs/languages-ai.md)
+- Project images: `<leader>fi`; open image: `:ImageOpen <path>`
+- [Image viewer setup](./docs/images.md)
 - Theme switcher: `<A-t>` (preview, Enter to save, cancel to restore)
 - Apply and save directly: `:ThemeSet <name>`
 - [Theme behavior and troubleshooting](./docs/themes.md)
