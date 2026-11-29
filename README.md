@@ -67,6 +67,8 @@ Then open Neovim and allow lazy.nvim to install plugins.
 - Project and Makefile generators (`:NewProject`, `:GenMake`)
 - Interactive repository clone helper (`:Clone`)
 
+- Debugging, tests, tasks, sessions, focus mode and project settings: [Development workflow](./docs/workflow.md)
+
 ## Full Documentation
 
 For complete documentation (all keymaps, commands, autocommands, plugin inventory, and architecture), read:
