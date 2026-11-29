@@ -33,7 +33,9 @@ function M.setup()
   local hidden = {}
   for _, entry in ipairs(M.aliases) do
     local preferred, original, description = entry[1], entry[2], entry[3]
-    if vim.fn.maparg(original, "n") ~= "" and vim.fn.maparg(preferred, "n") == "" then
+    local source = vim.fn.maparg(original, "n", false, true)
+    local target = vim.fn.maparg(preferred, "n", false, true)
+    if next(source) ~= nil and source.buffer ~= 1 and next(target) == nil then
       vim.keymap.set("n", preferred, original, { remap = true, silent = true, desc = description })
       hidden[#hidden + 1] = { original, hidden = true }
     end
