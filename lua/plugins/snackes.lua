@@ -3,10 +3,16 @@ local formats = {
   "mp4", "mov", "avi", "mkv", "webm", "pdf", "icns",
 }
 local all_formats = {}
-for _, ext in ipairs(formats) do
-  all_formats[#all_formats + 1] = ext
-  all_formats[#all_formats + 1] = ext:upper()
+local function add_variants(ext, prefix, index)
+  if index > #ext then
+    all_formats[#all_formats + 1] = prefix
+    return
+  end
+  local ch = ext:sub(index, index)
+  add_variants(ext, prefix .. ch, index + 1)
+  if ch:upper() ~= ch then add_variants(ext, prefix .. ch:upper(), index + 1) end
 end
+for _, ext in ipairs(formats) do add_variants(ext, "", 1) end
 
 return {
   "folke/snacks.nvim",
