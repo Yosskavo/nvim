@@ -5,6 +5,6 @@ vim.keymap.set("n", "<C-k>", "<C-w>k", {desc = "move to upper window"})
 vim.keymap.set("n", "<C-l>", "<C-w>l", {desc = "move to right window"})
 
 -- this is for to split
-vim.keymap.set("n", "<leader>sh", ":split<CR>", {desc = "split the window horizontaly", silent = true})
-vim.keymap.set("n", "<leader>sv", ":vsplit<CR>", {desc = "split the window vertacly", silent = true})
+vim.keymap.set("n", "<leader>sh", ":split<CR>", {desc = "Horizontal split", silent = true})
+vim.keymap.set("n", "<leader>sv", ":vsplit<CR>", {desc = "Vertical split", silent = true})
 
