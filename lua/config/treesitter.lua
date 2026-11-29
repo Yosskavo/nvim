@@ -1,42 +1,29 @@
 return function(_, opts)
-  local has_configs, configs = pcall(require, "nvim-treesitter.configs")
-  if has_configs then
-    configs.setup(opts)
-  else
-    local has_ts, ts = pcall(require, "nvim-treesitter")
-    if has_ts and ts.setup then
-      ts.setup(opts)
-    end
+  vim.treesitter.language.register("bash", "zsh")
+  vim.treesitter.language.register("odin", "inv")
+  local ts = require("nvim-treesitter")
+  ts.setup({ install_dir = vim.fn.stdpath("data") .. "/site" })
+  local missing = {}
+  for _, bin in ipairs({ "tree-sitter", "curl", "tar" }) do
+    if vim.fn.executable(bin) ~= 1 then missing[#missing + 1] = bin end
   end
-
-  -- Auto-install missing parsers from ensure_installed
-  if opts and opts.ensure_installed then
-    local ok_config, ts_config = pcall(require, "nvim-treesitter.config")
-    local ok_install, ts_install = pcall(require, "nvim-treesitter.install")
-    if ok_config and ok_install then
-      local installed = ts_config.get_installed()
-      local installed_set = {}
-      for _, lang in ipairs(installed) do
-        installed_set[lang] = true
-      end
-
-      local to_install = {}
-      for _, lang in ipairs(opts.ensure_installed) do
-        if not installed_set[lang] then
-          table.insert(to_install, lang)
-        end
-      end
-
-      if #to_install > 0 then
-        ts_install.install(to_install)
-      end
-    end
+  if vim.fn.executable("cc") ~= 1 and vim.fn.executable("gcc") ~= 1
+    and vim.fn.executable("clang") ~= 1 then missing[#missing + 1] = "C compiler" end
+  if #missing > 0 then
+    vim.schedule(function()
+      vim.notify("Tree-sitter parser installation unavailable: " .. table.concat(missing, ", ")
+        .. ". Existing parsers and syntax fallback remain usable.", vim.log.levels.WARN)
+    end)
+    return
   end
-
-  pcall(function()
-    vim.treesitter.language.register("bash", "zsh")
-    vim.treesitter.language.register("odin", "inv")
-  end)
+  local installed = {}
+  for _, lang in ipairs(ts.get_installed()) do installed[lang] = true end
+  local wanted = {}
+  for _, lang in ipairs(opts.ensure_installed or {}) do
+    if not installed[lang] then wanted[#wanted + 1] = lang end
+  end
+  if #wanted > 0 then
+    local ok, err = pcall(ts.install, wanted)
+    if not ok then vim.notify("Tree-sitter install failed: " .. tostring(err), vim.log.levels.WARN) end
+  end
 end
-
-
