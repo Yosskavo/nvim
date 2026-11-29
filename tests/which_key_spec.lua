@@ -30,7 +30,7 @@ test("all normal categories have unique prefixes and icons", function()
       seen[spec[1]], count = true, count + 1
     end
   end
-  assert(count == 24)
+  assert(count == 25)
 end)
 test("existing mappings retain their original and expose an alias", function()
   reset()
