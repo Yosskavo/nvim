@@ -9,7 +9,7 @@ return {
       -- Go
       "go", "gomod", "gowork", "gosum",
       -- Odin
-      "odin",
+      "odin", "zig", "asm", "nasm", "cmake",
       -- Web / Docs
       "html", "css", "man",
       -- DevOps / Infrastructure
