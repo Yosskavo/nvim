@@ -14,7 +14,12 @@ function M.setup()
     local exe = adapter_path("lldb-dap")
     if exe == "" then exe = adapter_path("lldb-vscode") end
     if exe == "" then
-      vim.notify("Install lldb-dap or lldb-vscode and restart debugging", vim.log.levels.WARN)
+      local codelldb = adapter_path("codelldb")
+      if codelldb == "" then
+        vim.notify("Install codelldb or lldb-dap before debugging", vim.log.levels.WARN)
+        return
+      end
+      callback({ type = "server", port = "${port}", executable = { command = codelldb, args = { "--port", "${port}" } } })
       return
     end
     callback({ type = "executable", command = exe, name = "lldb" })
@@ -35,7 +40,7 @@ function M.setup()
   end
   local dlv = adapter_path("dlv")
   require("dap-go").setup({ delve = { path = dlv ~= "" and dlv or "dlv" } })
-  local python = adapter_path("debugpy-adapter")
+  local python = vim.env.INVERTED_DEBUGPY or adapter_path("debugpy-adapter")
   if python == "" then python = vim.fn.exepath("python3") end
   if python ~= "" then require("dap-python").setup(python) end
 end
