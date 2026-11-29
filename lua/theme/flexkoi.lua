@@ -1,4 +1,4 @@
 return
 {
-	"kepano/flexoki",
+	"kepano/flexoki-neovim",
 }
