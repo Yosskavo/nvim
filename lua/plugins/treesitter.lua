@@ -1,5 +1,6 @@
 return {
   "nvim-treesitter/nvim-treesitter",
+  branch = "main",
   build = ":TSUpdate",
   lazy = false,
   opts = {
@@ -14,8 +15,6 @@ return {
       -- DevOps / Infrastructure
       "dockerfile", "yaml", "json", "terraform", "hcl", "toml", "make"
     },
-    highlight = { enable = true },
-    indent = { enable = true },
   },
   config = function(_, opts) require("config.treesitter")(_, opts) end,
 }
