@@ -48,6 +48,9 @@ Then open Neovim and allow lazy.nvim to install plugins.
 - File explorer (Oil float): `-`
 - LazyGit: `<leader>lg`
 - Open dashboard: `<localleader>d` (default: `\\d`)
+- AI agents: `<localleader>ai` (chat), `<localleader>as` (switch provider)
+- Format: `<leader>cf`; check/run: `<localleader>sc`
+- [Language and AI setup](./docs/languages-ai.md)
 - Theme switcher: `<A-t>` (preview, Enter to save, cancel to restore)
 - Apply and save directly: `:ThemeSet <name>`
 - [Theme behavior and troubleshooting](./docs/themes.md)
