@@ -1,5 +1,7 @@
 # Development workflow
 
+See [WhichKey categories and shortcuts](which-key.md) for the current menu; legacy shortcuts remain available.
+
 All of these features are optional at runtime. Install external tools for the languages you use; the configuration does not install system packages with sudo.
 
 ## Debugging
@@ -9,25 +11,25 @@ Install an adapter with :Mason (codelldb, delve, debugpy) or use a compatible sy
 | Key | Action |
 |---|---|
 | F5 | Start/continue |
-| F9 or localleader db | Toggle breakpoint |
+| F9 or localleader Db | Toggle breakpoint |
 | F10 / F11 / F12 | Step over / into / out |
-| localleader du | Debug panels |
-| localleader de | Evaluate expression |
-| localleader dx | Terminate |
+| localleader Du | Debug panels |
+| localleader De | Evaluate expression |
+| localleader Dx | Terminate |
 
 ## Tests and tasks
 
 Neotest supports Python, Go and Lua Plenary tests through separate adapters. Use localleader tn for nearest test, tf for file, tS for summary, to for output and tx to stop. Python requires pytest or a compatible test runner; Go requires Go. Lua requires a Plenary-style test suite.
 
-Overseer provides build and test task selection via localleader tr and task list via localleader tl. Built-in project tasks include Make where detected, CMake, Go tests, Python pytest, Zig builds/tests and Odin checking. For other tools use :OverseerRunCmd. Verify the selected task and working directory before execution.
+Overseer provides build and test task selection via localleader Tr and task list via localleader Tl. Built-in project tasks include Make where detected, CMake, Go tests, Python pytest, Zig builds/tests and Odin checking. For other tools use :OverseerRunCmd. Verify the selected task and working directory before execution.
 
 ## Navigation, Git, and sessions
 
-- localleader o: Aerial code outline.
+- Space co: Aerial code outline.
 - localleader gd / gh / gf: Diffview changes, project history and file history.
 - localleader ss / sl / sL / sS: save, restore project, restore last, choose session.
 - localleader sx: disable session saving for this session.
-- localleader z: Zen focus mode.
+- Space uz: Zen focus mode.
 - localleader ip: paste clipboard image into a document with img-clip. Linux requires xclip or wl-clipboard depending on the display server; images are saved as local files under assets.
 
 ## Project settings
