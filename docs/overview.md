@@ -30,5 +30,6 @@ From `lua/core/lazy.lua`:
 
 - bootstraps `folke/lazy.nvim`
 - imports plugin specs from `lua/plugins` and `lua/theme`
-- first install fallback theme is `shekai` when theme selection file is missing in `stdpath('data')`
+- `core.theme` restores the saved theme after lazy.nvim setup; Shekai is the fallback
+- the theme picker loads Telescope on demand; see [Themes](themes.md)
 - custom plugins default to `lazy = false`
