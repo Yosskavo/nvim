@@ -1,5 +1,5 @@
 *.json
-!lazy-lock.json
+lazy-lock.json
 .note.txt
 
 /lua/core/key/zz_local_overrides.lua
