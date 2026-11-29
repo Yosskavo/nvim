@@ -43,7 +43,7 @@ vim.opt.laststatus = 3
 vim.opt.undofile = true
 
 -- Sets the delay for CursorHold (and swap file writing) to 250ms
-vim.opt.updatetime = 0
+vim.opt.updatetime = 250
 
 -- this is for characters
 vim.opt.nrformats:append("alpha")
@@ -56,7 +56,6 @@ vim.opt.shortmess:append("c")
 
 -- Allow the cursor to move into empty space in Visual Block mode
 vim.opt.virtualedit = "block"
-vim.deprecate = function() end
 
 vim.opt.fixendofline = false
 
