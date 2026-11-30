@@ -4,7 +4,7 @@
 
 - `INVERTED_SAFE_MODE=1 nvim` skips all third-party plugins and normal plugin-dependent commands. Use :InvertedRecovery to see captured startup errors/timings, or :InvertedConfig to edit init.lua. A thrown plugin bootstrap error also selects this recovery path. Errors caught internally by Lazy or other plugins may only appear in :messages or :checkhealth.
 - `INVERTED_LOW_RESOURCE=1 nvim` disables animation and Discord presence specs and background configuration update checks. It is not a measured memory optimization.
-- `INVERTED_OFFLINE=1 nvim` skips missing-plugin installation and background Git fetch; it does not guarantee that every plugin will avoid network access.
+- `INVERTED_OFFLINE=1 nvim` skips missing-plugin installation, automatic Mason and Tree-sitter installs, and background Git fetch; it does not guarantee that every plugin will avoid network access.
 - :InvertedFeatures toggles optional feature groups for the next restart. Disabled plugins may remain installed. Do not expect their commands to work while disabled.
 - :InvertedKeyAudit reports active buffer-local mappings that shadow global mappings. It cannot recover previously overwritten global mappings; use :checkhealth which-key for additional diagnostics.
 - :InvertedBackup creates a local backup of the committed config and a patch of tracked changes. :InvertedRollback exports an earlier committed archive to a separate recovery directory; it never replaces your active config. Review the saved patch and any personal overrides before restoring manually.
@@ -31,7 +31,7 @@ The launcher uses the repository as the configuration directory and stores data,
 sh scripts/check.sh
 ```
 
-The script checks Lua syntax, runs each standalone regression suite in a separate process and performs an isolated safe-mode startup. The GitHub Actions workflow runs these checks on pushes and PRs using Neovim nightly. The workflow does not install third-party plugins, validate external language servers, benchmark memory, or verify graphical interfaces. Full plugin integration and a tested lockfile remain separate requirements.
+The script checks Lua syntax, runs each standalone regression suite in a separate process and performs an isolated safe-mode startup. The GitHub Actions workflow runs these checks on pushes and PRs using Neovim nightly. The workflow also checks automatic recovery when Lazy is absent in offline mode, and runs a real clangd cross-file definition and tag-stack return test using Neovim's built-in LSP client. It does not install third-party Neovim plugins, validate other language servers, benchmark memory, or verify graphical interfaces. Locally, clangd is optional unless INVERTED_REQUIRE_CLANGD=1 is set. Full plugin integration and a tested lockfile remain separate requirements.
 
 ## Shortcuts
 
@@ -40,3 +40,5 @@ The script checks Lua syntax, runs each standalone regression suite in a separat
 - Backslash po / pb / pS: project overview, build, settings.
 - Backslash pa / pl: bookmark, browse bookmarks.
 - Backslash f4: 42 profile.
+
+Project settings now share a validated parser. Only supported compiler standards, NASM formats and boolean options are applied. Unknown keys remain untouched in the settings file; malformed or oversized files are not used or overwritten by Mode42.
