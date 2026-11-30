@@ -11,9 +11,10 @@ vim.api.nvim_create_user_command("LspTogglePersistent", function()
   local state = require("core.state")
   local enabled = not state.get("lsp_autostart", true)
   if not state.set("lsp_autostart", enabled) then return end
-  local names = { "clangd", "ols", "zls", "asm_lsp", "gopls", "pyright", "lua_ls" }
+  local names = { "clangd", "ols", "zls", "asm_lsp", "gopls", "pyright", "lua_ls", "bashls", "yamlls", "jsonls" }
   local binaries = { clangd = "clangd", ols = "ols", zls = "zls", asm_lsp = "asm-lsp",
-    gopls = "gopls", pyright = "pyright-langserver", lua_ls = "lua-language-server" }
+    gopls = "gopls", pyright = "pyright-langserver", lua_ls = "lua-language-server", bashls = "bash-language-server",
+    yamlls = "yaml-language-server", jsonls = "vscode-json-language-server" }
   local ok, mason = pcall(require, "mason-lspconfig")
   if ok then vim.list_extend(names, mason.get_installed_servers()) end
   for _, name in ipairs(names) do
