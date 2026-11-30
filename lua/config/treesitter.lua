@@ -3,6 +3,7 @@ return function(_, opts)
   vim.treesitter.language.register("odin", "inv")
   local ts = require("nvim-treesitter")
   ts.setup({ install_dir = vim.fn.stdpath("data") .. "/site" })
+  if vim.env.INVERTED_OFFLINE == "1" then return end
   local missing = {}
   for _, bin in ipairs({ "tree-sitter", "curl", "tar" }) do
     if vim.fn.executable(bin) ~= 1 then missing[#missing + 1] = bin end
