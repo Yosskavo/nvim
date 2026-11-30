@@ -7,3 +7,8 @@ map("n", "<leader>uT", "<cmd>InvertedTools<CR>", { desc = "Language tools" })
 map("n", "<leader>uR", "<cmd>InvertedRecovery<CR>", { desc = "Startup recovery" })
 map("n", "<leader>uF", "<cmd>InvertedFeatures<CR>", { desc = "Optional features" })
 map("n", "<leader>uK", "<cmd>InvertedKeyAudit<CR>", { desc = "Keymap audit" })
+
+map("n", "<localleader>po", "<cmd>ProjectOverview<CR>", { desc = "Project overview" })
+map("n", "<localleader>pb", "<cmd>ProjectBuild<CR>", { desc = "Choose build task" })
+map("n", "<localleader>f4", "<cmd>Mode42<CR>", { desc = "Toggle 42 profile" })
+map("n", "<localleader>pS", "<cmd>ProjectSettings<CR>", { desc = "Project settings" })
