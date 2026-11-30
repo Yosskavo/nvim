@@ -96,7 +96,6 @@ local function check_and_run(only_check)
     local lua = vim.fn.executable("luajit") == 1 and "luajit" or "lua"
     local project, project_error = require("core.project_settings").read(0)
     if project_error then vim.notify(project_error, vim.log.levels.WARN) end
-    local project = require("core.project_settings").read(0)
     local plan, reason = require("core.lang.runner").plan(ext, file, cwd, {
         filetype = vim.bo.filetype,
         temp = vim.fn.tempname(),
