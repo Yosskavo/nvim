@@ -30,6 +30,7 @@ end, { desc = "Pull latest git config without updating plugin versions" })
 -- 2. THE BACKGROUND CHECKER
 -- ==========================================
 local function check_for_updates()
+    if vim.env.INVERTED_OFFLINE == "1" or vim.env.INVERTED_LOW_RESOURCE == "1" or #vim.api.nvim_list_uis() == 0 or vim.fn.executable("git") ~= 1 then return end
     -- Step A: Fetch the latest changes from origin silently
     vim.system({ 'git', 'fetch' }, { cwd = config_dir }, function(fetch_out)
         if fetch_out.code ~= 0 then return end -- Silently fail if offline or not a git repo
