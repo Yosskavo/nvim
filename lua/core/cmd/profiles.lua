@@ -46,7 +46,7 @@ vim.api.nvim_create_user_command("Mode42", function(opts)
   local data = {}
   if (vim.uv or vim.loop).fs_stat(path) then
     local ok, decoded = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(path), "\n")) end)
-    if not ok or type(decoded) ~= "table" or vim.islist(decoded) then
+    if not ok or type(decoded) ~= "table" or (next(decoded) ~= nil and vim.islist(decoded)) then
       vim.notify("Invalid project settings; edit " .. path .. " first", vim.log.levels.ERROR); return
     end
     data = decoded
