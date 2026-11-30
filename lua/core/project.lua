@@ -1,5 +1,5 @@
 local M = {}
-M.markers = { ".git", "go.mod", "go.work", "pyproject.toml", "build.zig", "ols.json", "CMakeLists.txt", "Makefile", "package.json", ".luarc.json" }
+M.markers = { ".inverted.json", ".git", "go.mod", "go.work", "pyproject.toml", "build.zig", "ols.json", "CMakeLists.txt", "Makefile", "package.json", ".luarc.json" }
 function M.root(buf)
   buf = buf or 0
   local name = vim.api.nvim_buf_get_name(buf)
