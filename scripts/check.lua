@@ -11,7 +11,7 @@ local function walk(dir)
     end
   end
 end
-for _, dir in ipairs({ "lua", "tests" }) do if uv.fs_stat(dir) then walk(dir) end end
+for _, dir in ipairs({ "lua", "tests", "scripts" }) do if uv.fs_stat(dir) then walk(dir) end end
 local init, err = loadfile("init.lua")
 if not init then failures[#failures + 1] = tostring(err) end
 for _, message in ipairs(failures) do io.stderr:write(message .. "\n") end
