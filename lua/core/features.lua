@@ -10,7 +10,8 @@ M.optional = {
 function M.enabled(name)
   local low = vim.env.INVERTED_LOW_RESOURCE == "1"
   if low and (name == "Animations" or name == "Discord presence") then return false end
-  return require("core.state").get("feature:" .. name, true)
+  local state = require("core.state")
+  return state.get("feature:" .. name, true)
 end
 function M.overrides()
   local specs = {}
