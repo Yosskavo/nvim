@@ -1,11 +1,11 @@
 local M = {}
 M.optional = {
-  ["AI agents"] = { "agentic.nvim" },
-  ["Animations"] = { "whisk.nvim", "smear-cursor.nvim" },
-  ["Discord presence"] = { "cord.nvim" },
-  ["Debugger"] = { "nvim-dap", "nvim-dap-ui", "nvim-dap-go", "nvim-dap-python" },
-  ["Testing"] = { "neotest", "neotest-python", "neotest-golang", "neotest-plenary" },
-  ["Image paste"] = { "img-clip.nvim" },
+  ["AI agents"] = { "carlos-algms/agentic.nvim" },
+  ["Animations"] = { "josstei/whisk.nvim", "sphamba/smear-cursor.nvim" },
+  ["Discord presence"] = { "vyfor/cord.nvim" },
+  ["Debugger"] = { "mfussenegger/nvim-dap", "rcarriga/nvim-dap-ui", "leoluz/nvim-dap-go", "mfussenegger/nvim-dap-python" },
+  ["Testing"] = { "nvim-neotest/neotest", "nvim-neotest/neotest-python", "fredrikaverpil/neotest-golang", "nvim-neotest/neotest-plenary" },
+  ["Image paste"] = { "HakonHarnes/img-clip.nvim" },
 }
 function M.enabled(name)
   local low = vim.env.INVERTED_LOW_RESOURCE == "1"
@@ -17,7 +17,7 @@ function M.overrides()
   for name, plugins in pairs(M.optional) do
     if not M.enabled(name) then
       for _, plugin in ipairs(plugins) do
-        specs[#specs + 1] = { name = plugin, optional = true, enabled = false }
+        specs[#specs + 1] = { plugin, optional = true, cond = false }
       end
     end
   end
