@@ -43,14 +43,9 @@ end, { desc = "Choose detected project build or test task" })
 vim.api.nvim_create_user_command("Mode42", function(opts)
   local root = project.root()
   local path = root .. "/.inverted.json"
-  local data = {}
-  if (vim.uv or vim.loop).fs_stat(path) then
-    local ok, decoded = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(path), "\n")) end)
-    if not ok or type(decoded) ~= "table" or (next(decoded) ~= nil and vim.islist(decoded)) then
-      vim.notify("Invalid project settings; edit " .. path .. " first", vim.log.levels.ERROR); return
-    end
-    data = decoded
-  end
+  local settings = require("core.project_settings")
+  local data, reason = settings.raw(root)
+  if not data then vim.notify(reason, vim.log.levels.ERROR); return end
   local enabled = opts.args == "on" or (opts.args == "" and data.mode42 ~= true)
   if opts.args ~= "" and opts.args ~= "on" and opts.args ~= "off" then
     vim.notify("Usage: :Mode42 [on|off]", vim.log.levels.WARN); return
@@ -61,6 +56,13 @@ vim.api.nvim_create_user_command("Mode42", function(opts)
   end
   vim.ui.select({ "Apply", "Cancel" }, { prompt = "Set 42 mode " .. (enabled and "on" or "off") .. " for " .. root }, function(choice)
     if choice ~= "Apply" then return end
+    local latest, read_error = settings.raw(root)
+    if not latest then vim.notify(read_error, vim.log.levels.ERROR); return end
+    local open_buf = vim.fn.bufnr(path)
+    if open_buf > 0 and vim.bo[open_buf].modified then
+      vim.notify("Project settings have unsaved changes; update cancelled", vim.log.levels.WARN); return
+    end
+    data = latest
     data.mode42 = enabled
     local tmp = path .. "." .. tostring((vim.uv or vim.loop).hrtime()) .. ".tmp"
     local ok, err = pcall(function()
