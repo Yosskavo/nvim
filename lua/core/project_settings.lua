@@ -16,8 +16,10 @@ function M.read(buf)
   end)
   if not ok or type(data) ~= "table" then return {}, "Invalid " .. path end
   local result = {}
+  result.mode42 = data.mode42 == true
+  if result.mode42 then result.cpp_standard = "c++98" end
   if type(data.c_standard) == "string" and standards.c[data.c_standard] then result.c_standard = data.c_standard end
-  if type(data.cpp_standard) == "string" and standards.cpp[data.cpp_standard] then result.cpp_standard = data.cpp_standard end
+  if not result.mode42 and type(data.cpp_standard) == "string" and standards.cpp[data.cpp_standard] then result.cpp_standard = data.cpp_standard end
   if data.nasm_format == "elf64" or data.nasm_format == "elf32" then result.nasm_format = data.nasm_format end
   return result
 end
