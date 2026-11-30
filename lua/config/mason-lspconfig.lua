@@ -130,6 +130,9 @@ function M.setup()
     gopls = "gopls",
     pyright = "pyright-langserver",
     clangd = "clangd",
+    bashls = "bash-language-server",
+    yamlls = "yaml-language-server",
+    jsonls = "vscode-json-language-server",
     zls = "zls",
     ols = "ols",
     asm_lsp = "asm-lsp",
@@ -148,6 +151,7 @@ function M.setup()
       ensure[#ensure + 1] = item[1]
     end
   end
+  if vim.env.INVERTED_OFFLINE == "1" or not enabled then ensure = {} end
   mason.setup({ ensure_installed = ensure, automatic_enable = enabled })
   if enabled then
     for name, executable in pairs(servers) do
