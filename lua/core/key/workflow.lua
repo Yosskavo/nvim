@@ -12,3 +12,8 @@ map("n", "<localleader>po", "<cmd>ProjectOverview<CR>", { desc = "Project overvi
 map("n", "<localleader>pb", "<cmd>ProjectBuild<CR>", { desc = "Choose build task" })
 map("n", "<localleader>f4", "<cmd>Mode42<CR>", { desc = "Toggle 42 profile" })
 map("n", "<localleader>pS", "<cmd>ProjectSettings<CR>", { desc = "Project settings" })
+
+map("n", "<localleader>pa", "<cmd>ProjectBookmark<CR>", { desc = "Bookmark project" })
+map("n", "<localleader>pl", "<cmd>ProjectBookmarks<CR>", { desc = "Find bookmarked projects" })
+map("n", "<leader>uB", "<cmd>InvertedBackup<CR>", { desc = "Backup configuration" })
+map("n", "<leader>uO", "<cmd>InvertedRollback<CR>", { desc = "Export recovery backup" })
