@@ -1,9 +1,8 @@
-return
-{
+return {
   "folke/which-key.nvim",
   event = "VeryLazy",
-  opts = {},
+  dependencies = { "nvim-tree/nvim-web-devicons" },
   config = function()
-	  require("config.which-key").setup()
-  end
+    require("config.which-key").setup()
+  end,
 }

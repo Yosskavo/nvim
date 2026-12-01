@@ -11,7 +11,11 @@ vim.api.nvim_create_user_command("InvertedSettings", function()
     { "Transparency", function() vim.cmd("TP") end },
     { "Theme", function() vim.cmd("Switcheroo") end },
     { "Focus mode", function() vim.cmd("ZenMode") end },
+    { "Project overview", function() vim.cmd("ProjectOverview") end },
+    { "42 project profile", function() vim.cmd("Mode42") end },
     { "Project settings", function() vim.cmd("ProjectSettings") end },
+    { "Optional features", function() vim.cmd("InvertedFeatures") end },
+    { "Startup recovery", function() vim.cmd("InvertedRecovery") end },
     { "Keymap settings", function() vim.cmd("KeymapSettings") end },
   }
   vim.ui.select(items, { prompt = "Inverted settings", format_item = function(item) return item[1] end },

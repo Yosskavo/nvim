@@ -16,7 +16,7 @@ function M.setup()
 
   list = {
     position = 'right', -- Where the list of results appears (right or left)
-    width = 33, -- 33% width relative to the active window, min 0.1, max 0.5
+    width = 0.33, -- 33% width relative to the active window, min 0.1, max 0.5
   },
 
   theme = {

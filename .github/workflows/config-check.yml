@@ -1,0 +1,25 @@
+name: Configuration checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Neovim
+        run: |
+          curl -fL --retry 3 https://github.com/neovim/neovim/releases/download/nightly/nvim-linux-x86_64.tar.gz -o /tmp/nvim.tar.gz
+          tar -xzf /tmp/nvim.tar.gz -C /tmp
+          echo /tmp/nvim-linux-x86_64/bin >> "$GITHUB_PATH"
+      - name: Ensure clangd is available
+        run: |
+          if ! command -v clangd; then sudo apt-get update && sudo apt-get install -y clangd; fi
+      - name: Syntax, unit tests, recovery and real clangd navigation
+        env:
+          INVERTED_REQUIRE_CLANGD: '1'
+        run: sh scripts/check.sh

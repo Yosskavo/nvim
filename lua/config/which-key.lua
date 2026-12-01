@@ -1,128 +1,78 @@
 local M = {}
 
+local function category(prefix, name, icon, color)
+  return { prefix, group = name, icon = { icon = icon, color = color } }
+end
+
+function M.spec()
+  return {
+    category("<leader>b", "Buffers", "󰈚 ", "blue"),
+    category("<leader>c", "Code", "󰅩 ", "cyan"),
+    category("<leader>d", "Documentation", "󰈙 ", "azure"),
+    category("<leader>f", "Files & Search", "󰍉 ", "blue"),
+    category("<leader>g", "Peek Navigation", "󰈇 ", "cyan"),
+    category("<leader>h", "Harpoon", "󰃀 ", "orange"),
+    category("<leader>m", "Make", "󰆍 ", "orange"),
+    category("<leader>n", "Notifications", "󰂚 ", "yellow"),
+    category("<leader>r", "Refactor", "󰑕 ", "purple"),
+    category("<leader>s", "Splits", "󰕰 ", "azure"),
+    category("<leader>t", "Terminals", " ", "green"),
+    category("<leader>u", "Editor & Settings", "󰒓 ", "purple"),
+    category("<leader>w", "Workspace", "󰉋 ", "blue"),
+    category("<leader>x", "Diagnostics", "󰒡 ", "red"),
+
+    category("<localleader>a", "AI Agents", "󰚩 ", "purple"),
+    category("<localleader>D", "Debug & Memory", "󰃤 ", "red"),
+    category("<localleader>f", "42 School", "󰑴 ", "green"),
+    category("<localleader>g", "Git", "󰊢 ", "orange"),
+    category("<localleader>i", "Images", "󰋩 ", "cyan"),
+    category("<localleader>p", "Projects", "󰉋 ", "blue"),
+    category("<localleader>r", "Run & Check", "󰐊 ", "green"),
+    category("<localleader>s", "Sessions", "󰆓 ", "azure"),
+    category("<localleader>t", "Tests", "󰙨 ", "green"),
+    category("<localleader>T", "Tasks & Builds", "󰐕 ", "orange"),
+    category("<localleader>y", "Typing Practice", "󰌌 ", "grey"),
+
+    { "<leader><leader>", icon = "󰍉 " },
+    { "<leader>a", icon = "󰃀 " },
+    { "<leader>1", icon = "󰎤 " },
+    { "<leader>2", icon = "󰎧 " },
+    { "<leader>3", icon = "󰎪 " },
+    { "<leader>4", icon = "󰎭 " },
+    { "<leader>c", group = "Code", mode = "v", icon = "󰅩 " },
+    { "<localleader>a", group = "AI Agents", mode = "v", icon = "󰚩 " },
+    { "<localleader>D", group = "Debug & Memory", mode = "v", icon = "󰃤 " },
+  }
+end
+
 function M.setup()
-	require("which-key").setup({
-		global = false,
-		win = {
-			wo = {
-				winblend = 0,
-			},
-			width = 40,
-			height = 15,
-			padding = { 1, 2 },
-			no_overlap = false,
-			title = true,
-			title_pos = "center",
-			border = "rounded",
-			zindex = 1000,
-		},
-		layout = {
-			height = { min = 4, max = 15 },
-			width = { min = 20, max = 45 },
-			spacing = 3,
-			columns = 1,
-		},
-	})
-
-	require("which-key").add({
-		-- Top-level Leader Actions
-		{ "<leader><leader>", desc = "Find Files (Telescope)" },
-		{ "<leader>a", desc = "Harpoon Add File" },
-		{ "<leader>1", desc = "Harpoon Slot 1" },
-		{ "<leader>2", desc = "Harpoon Slot 2" },
-		{ "<leader>3", desc = "Harpoon Slot 3" },
-		{ "<leader>4", desc = "Harpoon Slot 4" },
-		{ "<leader>D", desc = "Type Definition" },
-
-		-- Groups & Sub-keys
-		{ "<leader>b", group = "Buffers" },
-		{ "<leader>ba", desc = "Close Other Buffers" },
-
-		{ "<leader>c", group = "Code / C++ / Man" },
-		{ "<leader>ca", desc = "LSP Code Actions" },
-		{ "<leader>cs", desc = "Switch Header/Source" },
-		{ "<leader>cm", desc = "CPPMan Word" },
-		{ "<leader>cM", desc = "CPPMan Search" },
-
-		{ "<leader>d", group = "Docs" },
-		{ "<leader>dg", desc = "Generate Doc Annotations (Neogen)" },
-
-		{ "<leader>f", group = "Find / Telescope" },
-		{ "<leader>fg", desc = "Live Grep" },
-		{ "<leader>fb", desc = "Open Buffers" },
-		{ "<leader>fh", desc = "Help Tags" },
-		{ "<leader>fH", desc = "Highlight Groups" },
-		{ "<leader>fn", desc = "New Empty Buffer" },
-		{ "<leader>ft", desc = "Todo Comments" },
-
-
-
-		{ "<leader>h", group = "Harpoon / Help / 42 Norm" },
-		{ "<leader>he", desc = "Harpoon Quick Menu" },
-		{ "<leader>hj", desc = "Harpoon Next File" },
-		{ "<leader>hk", desc = "Harpoon Prev File" },
-		{ "<leader>hn", desc = "Norminette Rules Popup" },
-		{ "<leader>hc", desc = "Live Norminette Check" },
-
-		{ "<leader>l", group = "Lazy / Leaks (Valgrind)" },
-		{ "<leader>lg", desc = "LazyGit UI" },
-		{ "<leader>lv", desc = "Run Valgrind Leak Check" },
-
-		{ "<leader>m", group = "Make (Makefile)" },
-		{ "<leader>mm", desc = "Make Target Picker" },
-		{ "<leader>mt", desc = "Toggle Make Terminal" },
-		{ "<leader>mr", desc = "Run Default Make Target" },
-
-		{ "<leader>n", group = "Notify" },
-		{ "<leader>nc", desc = "Clear Notifications" },
-
-		{ "<leader>r", group = "Refactor / Rename" },
-		{ "<leader>ra", desc = "LSP Symbol Rename" },
-
-		{ "<leader>s", group = "Screen / Splits" },
-		{ "<leader>sh", desc = "Split Horizontal" },
-		{ "<leader>sv", desc = "Split Vertical" },
-
-		{ "<leader>t", group = "Terminal / Toggles" },
-		{ "<leader>th", desc = "Terminal Horizontal" },
-		{ "<leader>tv", desc = "Terminal Vertical" },
-		{ "<leader>tt", desc = "Toggle Floating Terminal" },
-		{ "<leader>tp", desc = "Toggle Transparency" },
-		{ "<leader>ti", desc = "Toggle Inlay Hints" },
-
-		{ "<leader>w", group = "LSP Workspace / Workflow" },
-		{ "<leader>wa", desc = "Add Workspace Folder" },
-		{ "<leader>wr", desc = "Remove Workspace Folder" },
-		{ "<leader>wl", desc = "List Workspace Folders" },
-		{ "<leader>wn", desc = "Dismiss / Notification History" },
-
-		{ "<leader>x", group = "Trouble / Diagnostics" },
-		{ "<leader>xx", desc = "Toggle Diagnostics (Trouble)" },
-		{ "<leader>xX", desc = "Buffer Diagnostics (Trouble)" },
-		{ "<leader>xs", desc = "Symbols (Trouble)" },
-		{ "<leader>xl", desc = "LSP Definitions / References" },
-		{ "<leader>xL", desc = "Location List (Trouble)" },
-		{ "<leader>xQ", desc = "Quickfix List (Trouble)" },
-
-		-- Localleader mappings
-		{ "<localleader>f", group = "formatting / 42 header" },
-		{ "<localleader>fn", desc = "Apply 42 C Formatter" },
-		{ "<localleader>fh", desc = "Insert 42 Header" },
-		{ "<localleader>s", group = "syntax / spell" },
-		{ "<localleader>sc", desc = "Check Syntax and Run" },
-		{ "<localleader>sw", desc = "Spell Suggestions" },
-		{ "<localleader>t", group = "typr (typing test)" },
-		{ "<localleader>tt", desc = "Open Typr" },
-		{ "<localleader>ts", desc = "Typr Statistics" },
-		{ "<localleader>d", desc = "Dashboard" },
-		{ "<localleader>m", desc = "Dynamic Manual / Manpage" },
-		{ "<localleader>e", desc = "Error List (Quickfix Float)" },
-		{ "<localleader>c", group = "Commands" },
-		{ "<localleader>cp", desc = "New Project" },
-		{ "<localleader>cm", desc = "Generate Makefile" },
-		{ "<localleader>cc", desc = "Clone Repo" },
-		{ "<localleader>cu", desc = "Update Config (Pull)" },
-	})
+  local wk = require("which-key")
+  wk.setup({
+    preset = "modern",
+    delay = 200,
+    notify = true,
+    win = {
+      border = "rounded",
+      padding = { 1, 2 },
+      title = true,
+      title_pos = "center",
+      no_overlap = true,
+      wo = { winblend = 0 },
+    },
+    layout = { width = { min = 18, max = 44 }, spacing = 3 },
+    sort = { "local", "group", "alphanum", "case", "mod" },
+    icons = {
+      mappings = true,
+      colors = true,
+      breadcrumb = "»",
+      separator = " ",
+      group = "",
+    },
+    show_help = true,
+    show_keys = true,
+  })
+  wk.add(M.spec())
+  wk.add(require("core.key_categories").setup())
 end
 
 return M

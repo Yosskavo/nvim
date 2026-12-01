@@ -74,3 +74,22 @@ Use your existing :Valgrind ./binary for memory checks after compiling with debu
 ## Tests
 
 From the repository root, run lua tests/runner_spec.lua or nvim --headless -u NONE -l tests/runner_spec.lua. These verify command plans and standards, not installed LSP/agent functionality. Real provider login, parser compilation, and interactive editing require a live Neovim installation.
+
+## Semantic navigation
+
+The same native LSP navigation commands are available in every language, including C, C++, Go, Python, Lua, Zig, Odin and assembly. Actual operations depend on the attached server and its project index.
+
+| Shortcut | Alternative | Action |
+|---|---|---|
+| gd | Space cd | Definition |
+| gD | Space cD | Declaration |
+| gi | Space ci | Implementation |
+| gy | Space cy | Type definition |
+| grr | Space cr | References |
+| Space cG | :LspSymbolSearch | Project text search (ripgrep) |
+
+One result jumps directly; multiple results open quickfix. Use Ctrl-t to return from a direct tag-stack jump. Declaration and implementation requests first try their exact LSP method; if unsupported or empty, a clearly labeled definition fallback is attempted. A definition is not necessarily an implementation or a declaration. Type definitions and references do not silently substitute another operation. Results from multiple clients are deduplicated using their own position encodings, and stale requests are ignored.
+
+The old gr reference shortcut is replaced by grr to avoid conflicts with Neovim's native gr-prefixed mappings. The optional Glance preview shortcuts under Space g remain available separately (definitions, implementations, type definitions and references).
+
+Run :LspNavigationInfo to see supported methods in the current buffer, and :checkhealth vim.lsp or :LspInfo to inspect attachment. Use :Mason for missing tools. For C/C++, generate compile_commands.json for clangd; for Go, open the correct module/workspace; for Python, configure the project interpreter; for Zig and Odin, match the compiler and language server versions; for assembly, configure asm-lsp for the dialect and architecture. Text search is an explicit fallback, not semantic navigation. Run the mocked regression suite with lua tests/navigation_spec.lua or nvim --headless -u NONE -l tests/navigation_spec.lua.

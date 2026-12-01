@@ -28,6 +28,8 @@ function M.load(namespace)
   end
 
   if #errors > 0 then
+    local startup = package.loaded["core.startup"]
+    if startup then for _, message in ipairs(errors) do startup.record(namespace, message) end end
     vim.schedule(function()
       vim.notify(table.concat(errors, "\n"), vim.log.levels.ERROR, { title = "Inverted module loader" })
     end)
