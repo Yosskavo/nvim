@@ -71,4 +71,6 @@ if vim.fn.isdirectory(go_bin) == 1 and not string.find(vim.env.PATH, go_bin, 1, 
   vim.env.PATH = go_bin .. ":" .. vim.env.PATH
 end
 
-vim.o.guifont = "JetBrainsMono NFM:h12"
+if not vim.g.neovide then
+	vim.o.guifont = "JetBrainsMono NFM:h12"
+end

@@ -24,7 +24,86 @@ local function cpp_standard(lang)
     return lang == "c++98 (42)" and "98" or "20"
 end
 
+local extra_makefiles = {
+    go = [[
+GO ?= go
+# Build the main package from a Go module. For a standalone program, use GO_PACKAGE=main.go.
+GO_PACKAGE ?= .
+
+all: | bin
+	@$(GO) build $(GOFLAGS) -o "$(BIN)" $(GO_PACKAGE)
+
+clean:
+	@$(RM) "$(BIN)"
+]],
+    odin = [[
+ODIN ?= odin
+ODIN_PACKAGE ?= .
+
+all: | bin
+	@$(ODIN) build "$(ODIN_PACKAGE)" -out:"$(BIN)" $(ODINFLAGS)
+
+clean:
+	@$(RM) "$(BIN)"
+]],
+    assembly = [[
+# Linux x86-64 executable. Define _start in one source file.
+# NASM handles .asm/.nasm, and the C compiler driver handles .s/.S.
+NASM ?= nasm
+NASMFLAGS ?= -f elf64
+SRC = $(wildcard *.asm *.nasm *.s *.S)
+OBJ = $(addprefix bin/,$(addsuffix .o,$(SRC)))
+
+all: $(OBJ) | bin
+	@$(LD) $(LDFLAGS) -o "$(BIN)" $(OBJ) $(LDLIBS)
+
+# Keep Make from regenerating existing sources, such as file.s from file.S.
+$(SRC): ;
+
+bin/%.asm.o: %.asm | bin
+	@$(NASM) $(NASMFLAGS) -o "$@" "$<"
+
+bin/%.nasm.o: %.nasm | bin
+	@$(NASM) $(NASMFLAGS) -o "$@" "$<"
+
+bin/%.s.o: %.s | bin
+	@$(CC) $(ASFLAGS) -c "$<" -o "$@"
+
+bin/%.S.o: %.S | bin
+	@$(CC) $(CPPFLAGS) $(ASFLAGS) -c "$<" -o "$@"
+
+clean:
+	@$(RM) $(OBJ)
+
+fclean: clean
+	@$(RM) "$(BIN)"
+]],
+}
+
+local function get_extra_makefile_content(name, lang)
+    local content = string.format("NAME = %s\nBIN = bin/$(NAME)\n\n", name) .. extra_makefiles[lang]
+    if lang ~= "assembly" then
+        content = content .. "\nfclean: clean\n"
+    end
+    return content .. [[
+
+bin:
+	@mkdir -p "$@"
+
+run: all
+	@"./$(BIN)"
+
+re: fclean
+	@$(MAKE) all
+
+.PHONY: all run clean fclean re
+]]
+end
+
 local function get_makefile_content(name, lang)
+    if extra_makefiles[lang] then
+        return get_extra_makefile_content(name, lang)
+    end
     if lang == "python" then
         return string.format([[
 # --- MAKEFILE COLORS ---
@@ -131,7 +210,7 @@ vim.api.nvim_create_user_command("GenMake", function()
         end
 
             -- 3. Select Language
-            vim.ui.select({ "c++", "c++98 (42)", "c", "python" }, { prompt = "  Select Language:" }, function(lang)
+            vim.ui.select({ "c++", "c++98 (42)", "c", "python", "odin", "assembly", "go" }, { prompt = "  Select Language:" }, function(lang)
                 if not lang then return end
 
                 -- Ensure directory exists

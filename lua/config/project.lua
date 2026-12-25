@@ -1,12 +1,8 @@
 local M = {}
 
 function M.setup()
-	require("project_nvim").setup({
+	require("project").setup({
 		manual_mode = false,
-		detection_methods = {
-			"pattern",
-			"lsp",
-		},
 		patterns = {
         ".git",
         "_darcs",
@@ -17,7 +13,7 @@ function M.setup()
         "package.json",
         "CMakeLists.txt"
       },
-	  datapath = vim.fn.stdpath("data")
+	  history = { save_dir = vim.fn.stdpath("data") }
 	})
 end
 

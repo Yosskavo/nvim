@@ -1,6 +1,6 @@
 return
 {
-	"ahmedkhalf/project.nvim",
+	"DrKJeff16/project.nvim",
 	event = "VeryLazy",
 	config = function()
 		require("config.project").setup()

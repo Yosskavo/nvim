@@ -11,7 +11,7 @@ return {
       -- Odin
       "odin", "zig", "asm", "nasm", "cmake",
       -- Web / Docs
-      "html", "css", "man",
+      "html", "css",
       -- DevOps / Infrastructure
       "dockerfile", "yaml", "json", "terraform", "hcl", "toml", "make"
     },

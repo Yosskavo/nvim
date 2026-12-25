@@ -36,6 +36,6 @@ return {
     dashboard = { enabled = false },
     explorer = { enabled = false },
     notifier = { enabled = false },
-    picker = { enabled = true },
+    picker = { enabled = true, ui_select = false },
   },
 }
